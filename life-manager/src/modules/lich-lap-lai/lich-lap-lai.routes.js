@@ -1,18 +1,20 @@
 import { z } from 'zod';
+import { idParams } from '../../lib/schemas.js';
 import * as service from './lich-lap-lai.service.js';
 
 const loaiLapEnum = z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']);
 
-const createSchema = z.object({
-  loaiLap: loaiLapEnum,
-  khoangCach: z.number().int().min(1).default(1),
-  soLanLap: z.number().int().min(1).nullish(),
-  ngayKet: z.coerce.date().nullish(),
-  ngayKetThuc: z.coerce.date().nullish(),
+export const recurrenceInputSchema = z.object({
+  loaiLap:       loaiLapEnum,
+  khoangCach:    z.number().int().min(1).default(1),
+  ngayTrongTuan: z.string().trim().regex(/^(MO|TU|WE|TH|FR|SA|SU)(,(MO|TU|WE|TH|FR|SA|SU))*$/).nullish(),
+  soLanLap:      z.number().int().min(1).nullish(),
+  ngayKet:       z.coerce.date().nullish(),
+  ngayKetThuc:   z.coerce.date().nullish(),
 });
 
-const updateSchema = createSchema.partial();
-const idParams = z.object({ id: z.string().uuid() });
+const updateSchema = recurrenceInputSchema.partial();
+const createSchema = recurrenceInputSchema.extend({ id: z.string().uuid().optional() });
 
 export default async function recurrenceRuleRoutes(app) {
   app.addHook('onRequest', app.authenticate);

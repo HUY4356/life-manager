@@ -1,0 +1,33 @@
+# Chạy API trong Docker cùng PostgreSQL:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# File này dùng chung service db với docker-compose.yml. .env phải tồn tại
+# (copy từ .env.example) và nên đặt JWT_SECRET mạnh, CORS_ORIGIN thật.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: life-manager-api:latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      # Trong mạng compose, PostgreSQL nằm ở host "db" chứ không phải localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lifemanager}:${POSTGRES_PASSWORD:-lifemanager}@db:5432/${POSTGRES_DB:-lifemanager}?schema=public
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      SCHEDULER_LOCK_TTL_SECONDS: ${SCHEDULER_LOCK_TTL_SECONDS:-300}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    # migrate deploy idempotent; chạy xong mới khởi động API.
+    command:
+      - sh
+      - -c
+      - npx prisma migrate deploy && node src/server.js

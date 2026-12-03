@@ -1,30 +1,34 @@
 import { z } from 'zod';
+import { booleanQuery, idParams } from '../../lib/schemas.js';
 import * as service from './hoa-don-dinh-ky.service.js';
 
 const createSchema = z.object({
-  id: z.string().uuid().optional(),
-  name: z.string().trim().min(1).max(200),
-  amount: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-  rrule: z.string().trim().min(1).max(300),
-  categoryId: z.string().uuid().nullish(),
-  startDate: z.coerce.date().optional(),
-  note: z.string().trim().max(500).nullish(),
-  autoPay: z.boolean().default(false),
+  id:             z.string().uuid().optional(),
+  name:           z.string().trim().min(1).max(200),
+  amount:         z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  rrule:          z.string().trim().min(1).max(300),
+  categoryId:     z.string().uuid().nullish(),
+  accountId:      z.string().uuid().nullish(),
+  startDate:      z.coerce.date().optional(),
+  note:           z.string().trim().max(500).nullish(),
+  autoPay:        z.boolean().default(false),
+  remindMinutes:  z.number().int().min(0).max(60 * 24 * 30).nullish(),
+  reminderMethod: z.enum(['PUSH', 'EMAIL', 'IN_APP']).default('IN_APP'),
 });
 
 const updateSchema = createSchema
-  .omit({ id: true })
+  .omit({ id: true, remindMinutes: true, reminderMethod: true })
   .extend({ isActive: z.boolean().optional() })
   .partial();
 
 const markPaidSchema = z.object({
-  accountId: z.string().uuid().optional(),
-  occurredAt: z.coerce.date().optional(),
-  note: z.string().trim().max(500).optional(),
+  transactionId: z.string().uuid().optional(), // client tự sinh để retry không tạo trùng
+  accountId:     z.string().uuid().optional(),
+  occurredAt:    z.coerce.date().optional(),
+  note:          z.string().trim().max(500).optional(),
 });
 
-const idParams = z.object({ id: z.string().uuid() });
-const listQuery = z.object({ isActive: z.coerce.boolean().optional() });
+const listQuery = z.object({ isActive: booleanQuery.optional() });
 
 export default async function recurringBillRoutes(app) {
   app.addHook('onRequest', app.authenticate);
@@ -54,7 +58,7 @@ export default async function recurringBillRoutes(app) {
   // POST /recurring-bills/:id/pay — thanh toán hóa đơn
   app.post('/:id/pay', async (request) => {
     const { id } = idParams.parse(request.params);
-    const input = markPaidSchema.parse(request.body);
+    const input = request.body ? markPaidSchema.parse(request.body) : {};
     return service.markPaid(request.user.sub, id, input);
   });
 

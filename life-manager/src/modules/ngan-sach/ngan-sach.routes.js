@@ -1,16 +1,27 @@
 import { z } from 'zod';
+import { idParams, monthParam } from '../../lib/schemas.js';
 import * as service from './ngan-sach.service.js';
 
-const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Tháng phải có dạng YYYY-MM');
+const periodEnum = z.enum(['WEEKLY', 'MONTHLY', 'YEARLY', 'CUSTOM']);
 
 const upsertSchema = z.object({
-  categoryId: z.string().uuid(),
-  month,
-  limitAmount: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  // Client offline có thể sinh sẵn ID để giữ nguyên khóa cục bộ sau khi đồng bộ.
+  id:             z.string().uuid().optional(),
+  categoryId:     z.string().uuid(),
+  month:          monthParam,
+  name:           z.string().trim().min(1).max(100).nullish(),
+  period:         periodEnum.default('MONTHLY'),
+  startDate:      z.coerce.date().nullish(),
+  endDate:        z.coerce.date().nullish(),
+  limitAmount:    z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  alertThreshold: z.number().int().min(1).max(100).default(80),
+  autoAlert:      z.boolean().default(true),
+  autoRenew:      z.boolean().default(false),
 });
 
-const idParams = z.object({ id: z.string().uuid() });
-const listQuery = z.object({ month });
+const updateSchema = upsertSchema.omit({ categoryId: true, month: true }).partial();
+const listQuery = z.object({ month: monthParam });
+const renewBodySchema = z.object({ sourceMonth: monthParam.optional() });
 
 export default async function budgetRoutes(app) {
   app.addHook('onRequest', app.authenticate);
@@ -25,6 +36,23 @@ export default async function budgetRoutes(app) {
   app.put('/', async (request) => {
     const input = upsertSchema.parse(request.body);
     return service.upsert(request.user.sub, input);
+  });
+
+  app.post('/', async (request, reply) => {
+    const input = upsertSchema.parse(request.body);
+    return reply.code(201).send(await service.upsert(request.user.sub, input));
+  });
+
+  app.patch('/:id', async (request) => {
+    const { id } = idParams.parse(request.params);
+    const input = updateSchema.parse(request.body);
+    return service.update(request.user.sub, id, input);
+  });
+
+  /** POST /budgets/renew — Gia hạn ngân sách tự động sang tháng tiếp theo */
+  app.post('/renew', async (request) => {
+    const body = request.body ? renewBodySchema.parse(request.body) : {};
+    return service.renewForNextMonth(request.user.sub, body.sourceMonth);
   });
 
   app.delete('/:id', async (request, reply) => {

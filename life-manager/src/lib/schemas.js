@@ -66,6 +66,22 @@ export const monthParam = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Tháng phải có dạng YYYY-MM');
 
+/**
+ * Boolean đọc từ query string.
+ * Không dùng z.coerce.boolean() vì Boolean("false") === true khiến ?flag=false
+ * lại bị hiểu thành true.
+ */
+export const booleanQuery = z.preprocess((value) => {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['true', '1', 'yes'].includes(normalized)) return true;
+    if (['false', '0', 'no'].includes(normalized)) return false;
+  }
+  return value;
+}, z.boolean());
+
 // ─── Trường chung ─────────────────────────────────────────────────────────────
 
 /** UUID tùy chọn — dùng cho idempotent create (client tự sinh ID). */

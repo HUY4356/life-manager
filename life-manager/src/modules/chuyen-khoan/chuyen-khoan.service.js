@@ -1,11 +1,13 @@
 import { prisma } from '../../db.js';
 import { AppError, notFound } from '../../errors.js';
-import { assertAccount } from '../../lib/ownership.js';
+import { assertAccount, findExistingById } from '../../lib/ownership.js';
+import { attachAccountBalance, movementsByAccount } from '../../lib/balances.js';
 
-export async function list(userId, { from, to, page = 1, limit = 50 } = {}) {
+export async function list(userId, { from, to, accountId, page = 1, limit = 50 } = {}) {
   const where = {
     userId,
     deletedAt: null,
+    ...(accountId && { OR: [{ sourceId: accountId }, { destId: accountId }] }),
     ...((from || to) && {
       occurredAt: {
         ...(from && { gte: from }),
@@ -44,22 +46,66 @@ export async function get(userId, id) {
 }
 
 export async function create(userId, input) {
+  const existing = await findExistingById('transfer', userId, input.id);
+  if (existing) return get(userId, existing.id);
+
   if (input.sourceId === input.destId) {
     throw new AppError(400, 'Tài khoản nguồn và đích không được trùng nhau', 'SAME_ACCOUNT');
   }
 
-  await assertAccount(userId, input.sourceId);
-  await assertAccount(userId, input.destId);
+  const sourceAcc = await assertAccount(userId, input.sourceId, { requireActive: true });
+  const destAcc = await assertAccount(userId, input.destId, { requireActive: true });
 
-  return prisma.transfer.create({
+  const amount = BigInt(input.amount);
+  const fee = BigInt(input.fee ?? 0);
+
+  const transfer = await prisma.transfer.create({
     data: {
+      ...(input.id && { id: input.id }),
       userId,
       sourceId: input.sourceId,
       destId: input.destId,
-      amount: BigInt(input.amount),
-      fee: BigInt(input.fee ?? 0),
+      amount,
+      fee,
       note: input.note ?? null,
       occurredAt: input.occurredAt ?? new Date(),
+    },
+    include: {
+      source: { select: { id: true, name: true, type: true } },
+      dest:   { select: { id: true, name: true, type: true } },
+    },
+  });
+
+  const movements = await movementsByAccount(userId);
+  return {
+    ...transfer,
+    totalDeducted: amount + fee,
+    sourceBalance: attachAccountBalance(sourceAcc, movements.get(sourceAcc.id)).balance,
+    destBalance: attachAccountBalance(destAcc, movements.get(destAcc.id)).balance,
+  };
+}
+
+export async function update(userId, id, input) {
+  const existing = await get(userId, id);
+  const sourceId = input.sourceId ?? existing.sourceId;
+  const destId = input.destId ?? existing.destId;
+
+  if (sourceId === destId) {
+    throw new AppError(400, 'Tài khoản nguồn và đích không được trùng nhau', 'SAME_ACCOUNT');
+  }
+
+  if (input.sourceId) await assertAccount(userId, input.sourceId, { requireActive: true });
+  if (input.destId) await assertAccount(userId, input.destId, { requireActive: true });
+
+  return prisma.transfer.update({
+    where: { id },
+    data: {
+      ...(input.sourceId !== undefined && { sourceId: input.sourceId }),
+      ...(input.destId !== undefined && { destId: input.destId }),
+      ...(input.amount !== undefined && { amount: BigInt(input.amount) }),
+      ...(input.fee !== undefined && { fee: BigInt(input.fee) }),
+      ...(input.note !== undefined && { note: input.note }),
+      ...(input.occurredAt !== undefined && { occurredAt: input.occurredAt }),
     },
     include: {
       source: { select: { id: true, name: true, type: true } },
