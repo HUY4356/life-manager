@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lifemanager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lifemanager}
+      POSTGRES_DB: ${POSTGRES_DB:-lifemanager}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend-api:
+    build:
+      context: ./backend-API
+      dockerfile: Dockerfile
+    image: life-manager-api:local
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./backend-API/.env
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-lifemanager}:${POSTGRES_PASSWORD:-lifemanager}@db:5432/${POSTGRES_DB:-lifemanager}?schema=public"
+      HOST: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: life-manager-web:local
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://backend-api:3000
+    depends_on:
+      backend-api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  postgres_data:

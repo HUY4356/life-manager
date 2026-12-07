@@ -1,15 +1,21 @@
 import { Outlet } from 'react-router-dom';
+import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
 
-export default function AuthLayout() {
+export default function AuthLayout({ children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-lg bg-primary-600 flex items-center justify-center text-white text-xl mx-auto mb-3">LM</div>
-          <h2 className="text-xl font-bold text-gray-800">Life Manager</h2>
-          <p className="text-sm text-gray-500">Đăng nhập để tiếp tục</p>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-slate-950 px-4 py-8 relative">
+      <div className="fixed top-4 right-4 z-10">
+        <ThemeToggle className="bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-slate-800 shadow-sm" />
+      </div>
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <div className="w-12 h-12 rounded-xl bg-primary-600 flex items-center justify-center text-white font-bold text-xl mx-auto mb-3 shadow-sm">
+            LM
+          </div>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">Life Manager</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Quản lý tài chính & thời biểu cá nhân</p>
         </div>
-        <Outlet />
+        {children ?? <Outlet />}
       </div>
     </div>
   );

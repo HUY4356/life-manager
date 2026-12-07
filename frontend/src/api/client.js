@@ -3,7 +3,20 @@ import { authStore } from '../store/useAuthStore';
 let refreshPromise = null;
 
 /** Lấy base URL từ env hoặc mặc định same-origin (/api proxy qua Vite dev) */
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/+$/, '');
+export const API_BASE_URL = BASE_URL;
+
+/** Chuyển đường dẫn tương đối (/uploads/...) sang URL gọi qua API proxy */
+export function resolveAssetUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
+  }
+  if (url.startsWith('/')) {
+    return `${BASE_URL}${url}`;
+  }
+  return `${BASE_URL}/${url}`;
+}
 
 /** Chuẩn hoá lỗi từ API */
 export class ApiError extends Error {
@@ -82,14 +95,48 @@ export async function request(input, options = {}) {
   return res.json();
 }
 
+/** Tải ảnh nhị phân trực tiếp lên POST /uploads?kind=avatar|receipt|other */
+export async function uploadImage(file, kind = 'other') {
+  return request(`/uploads?kind=${encodeURIComponent(kind)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type || 'image/png' },
+    body: file,
+  });
+}
+
 /** Helper methods */
 export const api = {
   get: (path, opts) => request(path, { ...opts, method: 'GET' }),
-  post: (path, body, opts) =>
-    request(path, { ...opts, method: 'POST', headers: { 'Content-Type': 'application/json', ...opts.headers }, body: JSON.stringify(body) }),
-  put: (path, body, opts) =>
-    request(path, { ...opts, method: 'PUT', headers: { 'Content-Type': 'application/json', ...opts.headers }, body: JSON.stringify(body) }),
-  patch: (path, body, opts) =>
-    request(path, { ...opts, method: 'PATCH', headers: { 'Content-Type': 'application/json', ...opts.headers }, body: JSON.stringify(body) }),
-  delete: (path, opts) => request(path, { ...opts, method: 'DELETE' }),
+  post: (path, body, opts = {}) =>
+    request(path, {
+      ...opts,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(opts.headers ?? {}) },
+      body: JSON.stringify(body ?? {}),
+    }),
+  put: (path, body, opts = {}) =>
+    request(path, {
+      ...opts,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...(opts.headers ?? {}) },
+      body: JSON.stringify(body ?? {}),
+    }),
+  patch: (path, body, opts = {}) =>
+    request(path, {
+      ...opts,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...(opts.headers ?? {}) },
+      body: JSON.stringify(body ?? {}),
+    }),
+  delete: (path, opts = {}) => {
+    const hasBody = opts.body !== undefined;
+    return request(path, {
+      ...opts,
+      method: 'DELETE',
+      ...(hasBody && {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers ?? {}) },
+        body: typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body),
+      }),
+    });
+  },
 };

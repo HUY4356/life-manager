@@ -1,161 +1,297 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeftRight,
+  BarChart3,
+  Calendar,
+  Plus,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { api } from '../../../api/client.js';
 import { formatVND, formatSignedVND, formatDateShort } from '../../../lib/format.js';
-import { Button } from '../../../components/ui/Button.jsx';
 
 export default function DashboardPage() {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['dashboard'],
     queryFn: () => api.get('/dashboard'),
   });
 
-  if (isLoading) return <div className="text-center py-10 text-gray-500">Đang tải...</div>;
-  if (error) return <div className="text-red-600 text-center py-10">{error.message}</div>;
+  if (isLoading) return <div className="py-10 text-center text-gray-500">Đang tải tổng quan...</div>;
+  if (error) {
+    return (
+      <div className="mx-auto max-w-xl rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 p-6 text-center">
+        <p className="text-sm text-red-700 dark:text-red-300">Không tải được dữ liệu: {error.message}</p>
+        <button className="mt-3 text-sm font-medium text-red-800 dark:text-red-200 underline" onClick={() => refetch()}>
+          Thử lại
+        </button>
+      </div>
+    );
+  }
 
-  const {
-    totalBalance,
-    cashflow,
-    budgets,
-    debts,
-    savings,
-    bills,
-    events,
-    accounts,
-  } = data || {};
+  const cashflow = data?.summary?.month ?? {};
+  const accounts = data?.accounts ?? [];
+  const atRiskBudgets = (data?.budgets?.items ?? []).filter(
+    (budget) => budget.status === 'WARNING' || budget.status === 'EXCEEDED',
+  );
+  const bills = data?.upcoming?.bills ?? [];
+  const debts = data?.upcoming?.debts ?? [];
+  const events = data?.upcoming?.events ?? [];
+  const savingsGoals = data?.savingsGoals ?? [];
+  const recentTxs = data?.recentTransactions ?? [];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tổng quan</h1>
-          <p className="text-sm text-gray-500">{new Date().toLocaleDateString('vi-VN')}</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Tổng quan</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Tháng {data?.month ?? ''}</p>
         </div>
-        <Button>Thêm giao dịch</Button>
-      </div>
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-500 mb-2">Tổng tài sản</h3>
-        <div className="text-3xl font-bold">{formatVND(totalBalance)}</div>
-        <div className="flex gap-4 mt-2 text-sm text-gray-500">
-          {accounts?.map((acc) => (
-            <span key={acc.id}>{acc.name}: {formatVND(acc.balance)}</span>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/giao-dich" className="btn-primary text-xs sm:text-sm">
+            <Plus className="w-4 h-4" />
+            Ghi thu/chi
+          </Link>
+          <Link to="/lich" className="btn-secondary text-xs sm:text-sm">
+            <Calendar className="w-4 h-4" />
+            Lịch trình
+          </Link>
+          <Link to="/bao-cao" className="btn-secondary text-xs sm:text-sm">
+            <BarChart3 className="w-4 h-4" />
+            Báo cáo
+          </Link>
+        </div>
+      </header>
+
+      <section className="card">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <h2 className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
+            <Wallet className="w-4 h-4" />
+            Tổng số dư
+          </h2>
+          <Link to="/vi-tien" className="text-xs font-medium text-primary-600 hover:underline">
+            Quản lý ví →
+          </Link>
+        </div>
+        <p className="text-2xl sm:text-3xl font-bold">{formatVND(data?.summary?.totalBalance)}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {accounts.map((account) => (
+            <span
+              key={account.id}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 px-2.5 py-1 text-xs text-gray-700 dark:text-slate-300"
+            >
+              <span>{account.icon || '💳'}</span>
+              <span>{account.name}:</span>
+              <strong>{formatVND(account.balance, account.currency)}</strong>
+            </span>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card">
-          <h3 className="text-sm font-medium text-gray-500">Thu nhập tháng</h3>
-          <div className="text-2xl font-bold text-green-600">{formatSignedVND(cashflow?.income)}</div>
-          <p className="text-xs text-gray-400">{cashflow?.incomeCount} giao dịch</p>
-        </div>
-        <div className="card">
-          <h3 className="text-sm font-medium text-gray-500">Chi tiêu tháng</h3>
-          <div className="text-2xl font-bold text-red-600">{formatSignedVND(-cashflow?.expense)}</div>
-          <p className="text-xs text-gray-400">{cashflow?.expenseCount} giao dịch</p>
-        </div>
-        <div className="card">
-          <h3 className="text-sm font-medium text-gray-500">Lưu kiêm/thân</h3>
-          <div className={`text-2xl font-bold ${cashflow?.net >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {formatSignedVND(cashflow?.net)}
-          </div>
-        </div>
-      </div>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Metric
+          label="Thu nhập tháng"
+          value={formatVND(cashflow.income)}
+          detail={`${cashflow.incomeCount ?? 0} giao dịch`}
+          color="text-green-600"
+          icon={TrendingUp}
+        />
+        <Metric
+          label="Chi tiêu tháng"
+          value={formatVND(cashflow.expense)}
+          detail={`${cashflow.expenseCount ?? 0} giao dịch`}
+          color="text-red-600"
+          icon={TrendingDown}
+        />
+        <Metric
+          label="Dòng tiền ròng"
+          value={formatSignedVND(cashflow.net)}
+          detail={`Tỷ lệ tiết kiệm: ${cashflow.savingsRate ?? 0}%`}
+          color={cashflow.net >= 0 ? 'text-green-600' : 'text-red-600'}
+          icon={ArrowLeftRight}
+        />
+      </section>
 
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Ngân sách sắp vượt</h3>
-        {budgets?.items?.length ? (
-          <ul className="divide-y divide-gray-100">
-            {budgets.items.map((b) => (
-              <li key={b.id} className="py-3 flex justify-between items-start">
-                <div>
-                  <div className="font-medium text-gray-800">{b.categoryName}</div>
-                  <div className="text-xs text-gray-500">{b.month}</div>
-                </div>
-                <div className="text-right">
-                  <div className={`font-bold ${b.status === 'EXCEEDED' ? 'text-red-600' : 'text-amber-600'}`}>
-                    {b.status === 'EXCEEDED' ? 'Vượt' : 'Sắp vượt'}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="card">
+          <SectionTitle title="Giao dịch gần đây" count={recentTxs.length} to="/giao-dich" />
+          {recentTxs.length ? (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+              {recentTxs.slice(0, 5).map((tx) => (
+                <li key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm text-gray-800 dark:text-slate-200 truncate">
+                      {tx.category?.icon ? `${tx.category.icon} ` : ''}
+                      {tx.category?.name || tx.note || (tx.type === 'INCOME' ? 'Thu nhập' : 'Chi tiêu')}
+                    </p>
+                    <p className="text-xs text-gray-400 truncate">
+                      {tx.account?.name} · {formatDateShort(tx.occurredAt)}
+                    </p>
                   </div>
-                  <div className="text-xs text-gray-400">{formatVND(b.spent)} / {formatVND(b.limitAmount)}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-gray-400">Không có ngân sách sắp vượt.</p>
-        )}
-      </div>
-
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Hóa đơn sắp tới</h3>
-        {bills?.items?.length ? (
-          <ul className="divide-y divide-gray-100">
-            {bills.items.map((b) => (
-              <li key={b.id} className="py-3 flex justify-between items-start">
-                <div>
-                  <div className="font-medium text-gray-800">{b.name}</div>
-                  <div className="text-xs text-gray-500">{formatDateShort(b.nextDueDate)}</div>
-                </div>
-                <div className="text-right font-bold">{formatVND(b.amount)}</div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-gray-400">Không có hóa đơn sắp tới.</p>
-        )}
-      </div>
-
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Sổ nợ</h3>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <div className="text-gray-500">Nợ người khác (borrow)</div>
-            <div className="font-bold text-red-600">{formatVND(debts?.totalBorrowRemaining)}</div>
-          </div>
-          <div>
-            <div className="text-gray-500">Người khác nợ mình (lend)</div>
-            <div className="font-bold text-green-600">{formatVND(debts?.totalLendRemaining)}</div>
-          </div>
+                  <p
+                    className={`font-semibold text-sm shrink-0 ${
+                      tx.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
+                    }`}
+                  >
+                    {tx.type === 'INCOME' ? '+' : '-'}
+                    {formatVND(tx.amount)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState>Chưa có giao dịch nào.</EmptyState>
+          )}
         </div>
-        <p className="text-xs text-gray-400 mt-2">
-          {debts?.openCount} khoản đang mở · {debts?.overdueCount} quá hạn · {debts?.dueSoonCount} sắp đến hạn
-        </p>
-      </div>
 
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Mục tiêu tiết kiệm</h3>
-        <div className="flex justify-between items-center mb-2">
-          <div className="font-medium text-gray-800">Tổng đã tiết kiệm</div>
-          <div className="font-bold">{formatVND(savings?.totalSaved)}</div>
+        <div className="card">
+          <SectionTitle title="Ngân sách cần chú ý" count={atRiskBudgets.length} to="/ngan-sach" />
+          {atRiskBudgets.length ? (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+              {atRiskBudgets.map((budget) => (
+                <li key={budget.id} className="flex items-start justify-between gap-4 py-3">
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-slate-200">{budget.categoryName}</p>
+                    <p className="text-xs text-gray-500">{budget.month} · {budget.percentUsed}%</p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`font-bold text-sm ${budget.status === 'EXCEEDED' ? 'text-red-600' : 'text-amber-600'}`}>
+                      {budget.status === 'EXCEEDED' ? 'Đã vượt' : 'Sắp vượt'}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {formatVND(budget.spent)} / {formatVND(budget.limitAmount)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState>Không có ngân sách cần chú ý.</EmptyState>
+          )}
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div
-            className="bg-primary-600 h-2 rounded-full"
-            style={{ width: `${Math.min(100, ((savings?.totalSaved ?? 0) / (savings?.totalTarget ?? 1)) * 100)}%` }}
-          />
-        </div>
-        <p className="text-xs text-gray-500 mt-1">
-          {savings?.completedCount}/{savings?.goalCount} mục tiêu đã hoàn thành
-        </p>
-      </div>
+      </section>
 
-      <div className="card">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Sự kiện hôm nay</h3>
-        {events?.items?.length ? (
-          <ul className="divide-y divide-gray-100">
-            {events.items.map((e) => (
-              <li key={e.eventId ?? e.id} className="py-3 flex justify-between items-start">
-                <div>
-                  <div className="font-medium text-gray-800">{e.title}</div>
-                  <div className="text-xs text-gray-500">{formatDateShort(e.startAt)}</div>
-                </div>
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: e.color ?? '#94a3b8' }}></span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-gray-400">Hôm nay không có sự kiện.</p>
-        )}
-      </div>
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="card">
+          <SectionTitle title="Hóa đơn sắp đến hạn" count={bills.length} to="/hoa-don" />
+          {bills.length ? (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+              {bills.map((bill) => (
+                <li key={bill.id} className="flex justify-between gap-4 py-3">
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-slate-200">{bill.name}</p>
+                    <p className="text-xs text-gray-500">{formatDateShort(bill.nextDueDate)}</p>
+                  </div>
+                  <p className="font-bold">{formatVND(bill.amount)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState>Không có hóa đơn sắp đến hạn.</EmptyState>
+          )}
+        </div>
+
+        <div className="card">
+          <SectionTitle title="Khoản nợ sắp đến hạn" count={debts.length} to="/so-no" />
+          {debts.length ? (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+              {debts.map((debt) => (
+                <li key={debt.id} className="flex justify-between gap-4 py-3">
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-slate-200">{debt.counterparty}</p>
+                    <p className="text-xs text-gray-500">
+                      {debt.type === 'BORROW' ? 'Mình cần trả' : 'Cần thu'} · {formatDateShort(debt.dueDate)}
+                    </p>
+                  </div>
+                  <p className="font-bold">{formatVND(debt.remainingAmount)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState>Không có khoản nợ cần nhắc.</EmptyState>
+          )}
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="card">
+          <SectionTitle title="Mục tiêu tiết kiệm đang mở" count={savingsGoals.length} to="/tiet-kiem" />
+          {savingsGoals.length ? (
+            <ul className="space-y-4">
+              {savingsGoals.map((goal) => {
+                const percent = Math.min(100, goal.percentCompleted ?? 0);
+                return (
+                  <li key={goal.id}>
+                    <div className="mb-1 flex justify-between gap-4 text-sm">
+                      <span className="font-medium text-gray-800 dark:text-slate-200">{goal.name}</span>
+                      <span className="text-gray-500">
+                        {formatVND(goal.currentAmount)} / {formatVND(goal.targetAmount)}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-gray-200 dark:bg-slate-800">
+                      <div className="h-2 rounded-full bg-primary-600" style={{ width: `${percent}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState>Chưa có mục tiêu tiết kiệm đang mở.</EmptyState>
+          )}
+        </div>
+
+        <div className="card">
+          <SectionTitle title="Sự kiện sắp tới" count={events.length} to="/lich" />
+          {events.length ? (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+              {events.map((event) => (
+                <li key={`${event.eventId}-${event.startAt}`} className="flex items-center justify-between gap-4 py-3">
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-slate-200">{event.title}</p>
+                    <p className="text-xs text-gray-500">{formatDateShort(event.startAt)}</p>
+                  </div>
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: event.color ?? '#94a3b8' }} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState>Không có sự kiện trong khoảng sắp tới.</EmptyState>
+          )}
+        </div>
+      </section>
     </div>
   );
+}
+
+function Metric({ label, value, detail, color, icon: Icon }) {
+  return (
+    <div className="card">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-gray-500">{label}</p>
+        {Icon && <Icon className={`w-4 h-4 ${color}`} />}
+      </div>
+      <p className={`mt-1 text-xl sm:text-2xl font-bold ${color}`}>{value}</p>
+      {detail && <p className="mt-1 text-xs text-gray-400">{detail}</p>}
+    </div>
+  );
+}
+
+function SectionTitle({ title, count, to }) {
+  return (
+    <div className="mb-3 flex items-center justify-between">
+      <h2 className="font-medium text-gray-800 dark:text-slate-200">
+        {title} <span className="text-xs text-gray-400 font-normal">({count})</span>
+      </h2>
+      {to && (
+        <Link to={to} className="text-xs font-medium text-primary-600 hover:underline">
+          Xem tất cả
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function EmptyState({ children }) {
+  return <p className="py-4 text-sm text-gray-400">{children}</p>;
 }

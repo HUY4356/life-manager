@@ -4,14 +4,22 @@ import { authStore } from '../store/useAuthStore.js';
 export const authApi = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
+  forgotPassword: (data) => api.post('/auth/forgot-password', data),
+  resetPassword: (data) => api.post('/auth/reset-password', data),
   refresh: (data) => api.post('/auth/refresh', data),
   logout: (data) => api.post('/auth/logout', data),
   me: () => api.get('/auth/me'),
+  summary: () => api.get('/auth/me/summary'),
+  activity: (params = '') => api.get(`/auth/me/activity${params}`),
+  sessions: () => api.get('/auth/me/sessions'),
+  revokeAllSessions: () => api.delete('/auth/me/sessions'),
   changePassword: (data) => api.post('/auth/me/change-password', data),
   updateProfile: (data) => api.patch('/auth/me', data),
+  updateAvatar: (data) => api.patch('/auth/me/avatar', data),
+  deleteAccount: (password) => api.delete('/auth/me', { body: { password } }),
   // User settings
-  getSettings: () => api.get('/user-settings'),
-  updateSettings: (data) => api.patch('/user-settings', data),
+  getSettings: () => api.get('/settings'),
+  updateSettings: (data) => api.patch('/settings', data),
 };
 
 /** Lưu session sau khi đăng nhập / lấy thông tin me */
