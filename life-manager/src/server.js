@@ -18,12 +18,23 @@ process.on('unhandledRejection', (reason) => {
 
 const stopScheduler = startScheduler(app.log);
 
+let shuttingDown = false;
+
 async function shutdown(signal) {
+  // SIGINT và SIGTERM có thể cùng tới; chỉ tắt một lần.
+  if (shuttingDown) return;
+  shuttingDown = true;
+
   app.log.info(`Nhận ${signal}, đang tắt server...`);
   stopScheduler();
-  await app.close();
-  await prisma.$disconnect();
-  process.exit(0);
+  try {
+    await app.close();
+    await prisma.$disconnect();
+    process.exit(0);
+  } catch (err) {
+    app.log.error(err, 'Lỗi khi tắt server');
+    process.exit(1);
+  }
 }
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
