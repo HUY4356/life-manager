@@ -1,0 +1,650 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Quy ước chung:
+// - Khóa chính là UUID, client có thể tự sinh để hỗ trợ offline / gửi lại không bị trùng.
+// - updatedAt tự cập nhật, deletedAt dùng cho xóa mềm (thuận lợi khi đồng bộ sau này).
+// - Số tiền lưu bằng BigInt (đơn vị nhỏ nhất, VND không có phần lẻ), không dùng float.
+// - Tên bảng trong DB dùng tiếng Việt không dấu (@@map), tên model trong code giữ tiếng Anh.
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountType {
+  CASH
+  BANK
+  EWALLET
+  CREDIT
+  SAVINGS
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+enum NotificationType {
+  REMINDER    // nhắc nhở sự kiện / hóa đơn
+  BILL        // hóa đơn định kỳ đến hạn
+  DEBT        // sổ nợ đến hạn trả
+  SAVINGS     // cập nhật mục tiêu tiết kiệm
+  BUDGET      // cảnh báo vượt ngân sách
+  SYSTEM      // thông báo hệ thống
+}
+
+enum DebtType {
+  LEND   // mình cho vay
+  BORROW // mình vay nợ
+}
+
+enum DebtStatus {
+  OPEN       // đang nợ
+  PARTIAL    // đã trả một phần
+  SETTLED    // đã tất toán
+}
+
+enum ReminderMethod {
+  PUSH
+  EMAIL
+  IN_APP
+}
+
+// ─── Người dùng & Xác thực ────────────────────────────────────────────────────
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  username     String?   @unique
+  passwordHash String
+  name         String?
+  phone        String?
+  avatarUrl    String?
+  birthDate    DateTime? @db.Date
+  role         UserRole  @default(USER)
+  isLocked     Boolean   @default(false)
+  lockedReason String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  activityLogs        ActivityLog[]
+  accounts            Account[]
+  categories          Category[]
+  transactions        Transaction[]
+  budgets             Budget[]
+  events              Event[]
+  eventGroups         EventGroup[]
+  recurrenceRules     RecurrenceRule[]
+  savingsGoals        SavingsGoal[]
+  recurringBills      RecurringBill[]
+  reminders           Reminder[]
+  notifications       Notification[]
+  debts               Debt[]
+  syncMutations       SyncMutation[]
+  setting             UserSetting?
+  uploadedFiles       UploadedFile[]
+
+  @@map("nguoi_dung")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_token")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("dat_lai_mat_khau")
+}
+
+// ─── Ví tiền (Tài khoản) ──────────────────────────────────────────────────────
+
+model Account {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @db.Uuid
+  name           String
+  type           AccountType @default(CASH)
+  currency       String      @default("VND")
+  initialBalance BigInt      @default(0)
+  icon           String?
+  color          String?
+  isActive       Boolean     @default(true)  // false = đã khóa / lưu trữ
+  isHidden       Boolean     @default(false) // true = ẩn khỏi màn hình thu chi
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  deletedAt      DateTime?
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]
+  sourceTransfers Transfer[]      @relation("TransferSource")
+  destTransfers   Transfer[]      @relation("TransferDest")
+  recurringBills  RecurringBill[]
+
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("vi_tien")
+}
+
+// ─── Danh mục ─────────────────────────────────────────────────────────────────
+
+model Category {
+  id        String          @id @default(uuid()) @db.Uuid
+  userId    String          @db.Uuid
+  name      String
+  type      TransactionType
+  color     String?
+  icon      String?
+  parentId  String?         @db.Uuid     // danh mục cha (tùy chọn)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  deletedAt DateTime?
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent         Category?       @relation("CategoryChildren", fields: [parentId], references: [id])
+  children       Category[]      @relation("CategoryChildren")
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringBills RecurringBill[]
+
+  @@index([userId, deletedAt])
+  @@index([userId, parentId])
+  @@index([userId, updatedAt])
+  @@map("danh_muc")
+}
+
+// ─── Giao dịch ────────────────────────────────────────────────────────────────
+
+model Transaction {
+  id               String          @id @default(uuid()) @db.Uuid
+  userId           String          @db.Uuid
+  accountId        String          @db.Uuid
+  categoryId       String?         @db.Uuid
+  type             TransactionType
+  amount           BigInt
+  note             String?
+  receiptImageUrl  String?         // ảnh hóa đơn đính kèm
+  isInitialBalance Boolean         @default(false) // giao dịch số dư ban đầu khi tạo ví
+  occurredAt       DateTime
+  recurringBillId  String?         @db.Uuid  // liên kết hóa đơn định kỳ
+  eventId          String?         @db.Uuid  // liên kết sự kiện
+  debtId           String?         @db.Uuid  // liên kết sổ nợ
+  savingsGoalId    String?         @db.Uuid  // liên kết mục tiêu tiết kiệm
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account       Account        @relation(fields: [accountId], references: [id])
+  category      Category?      @relation(fields: [categoryId], references: [id])
+  recurringBill RecurringBill? @relation(fields: [recurringBillId], references: [id])
+  event         Event?         @relation(fields: [eventId], references: [id])
+  debt          Debt?          @relation(fields: [debtId], references: [id])
+  savingsGoal   SavingsGoal?   @relation(fields: [savingsGoalId], references: [id])
+  debtPayment   DebtPayment?
+
+  @@index([userId, occurredAt])
+  @@index([userId, accountId])
+  @@index([userId, categoryId])
+  @@index([userId, updatedAt])
+  @@index([userId, recurringBillId])
+  @@index([userId, eventId])
+  @@index([userId, debtId])
+  @@index([userId, savingsGoalId])
+  @@map("giao_dich")
+}
+
+// ─── Chuyển khoản nội bộ ──────────────────────────────────────────────────────
+
+model Transfer {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  sourceId   String    @db.Uuid
+  destId     String    @db.Uuid
+  amount     BigInt
+  fee        BigInt    @default(0)
+  note       String?
+  occurredAt DateTime
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  source Account @relation("TransferSource", fields: [sourceId], references: [id])
+  dest   Account @relation("TransferDest",   fields: [destId],   references: [id])
+
+  @@index([userId, occurredAt])
+  @@index([userId, updatedAt])
+  @@map("chuyen_khoan")
+}
+
+// ─── Ngân sách ────────────────────────────────────────────────────────────────
+
+model Budget {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  categoryId     String       @db.Uuid
+  name           String?
+  month          String       // định dạng YYYY-MM
+  period         BudgetPeriod @default(MONTHLY)
+  startDate      DateTime?    @db.Date
+  endDate        DateTime?    @db.Date
+  limitAmount    BigInt
+  alertThreshold Int          @default(80)   // % ngưỡng cảnh báo (vd 80%)
+  autoAlert      Boolean      @default(true) // tự động sinh thông báo khi vượt ngưỡng
+  autoRenew      Boolean      @default(false)// tự động gia hạn sang kỳ tiếp theo
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+  @@index([userId, updatedAt])
+  @@map("ngan_sach")
+}
+
+// ─── Mục tiêu tiết kiệm ───────────────────────────────────────────────────────
+
+model SavingsGoal {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  name          String
+  targetAmount  BigInt
+  currentAmount BigInt    @default(0)
+  startDate     DateTime  @db.Date
+  targetDate    DateTime? @db.Date
+  icon          String?
+  color         String?
+  note          String?
+  isCompleted   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("muc_tieu_tiet_kiem")
+}
+
+// ─── Hóa đơn định kỳ ─────────────────────────────────────────────────────────
+
+model RecurringBill {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  name        String
+  amount      BigInt
+  rrule       String    // chuỗi lặp iCalendar, vd FREQ=MONTHLY;BYMONTHDAY=5
+  categoryId  String?   @db.Uuid
+  accountId   String?   @db.Uuid // ví dùng để tự động trừ tiền
+  startDate   DateTime? @db.Date // mốc bắt đầu chuỗi lặp (giữ nguyên để COUNT/UNTIL tính đúng)
+  nextDueDate DateTime  @db.Date
+  note        String?
+  autoPay     Boolean   @default(false)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category?     @relation(fields: [categoryId], references: [id])
+  account      Account?      @relation(fields: [accountId], references: [id])
+  transactions Transaction[]
+  reminders    Reminder[]
+
+  @@index([userId, nextDueDate])
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("hoa_don_dinh_ky")
+}
+
+// ─── Sổ nợ ────────────────────────────────────────────────────────────────────
+
+model Debt {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String     @db.Uuid
+  type         DebtType
+  counterparty String     // tên người vay / cho vay
+  totalAmount  BigInt
+  paidAmount   BigInt     @default(0)
+  interestRate Float      @default(0) // % / năm
+  startDate    DateTime   @db.Date
+  dueDate      DateTime?  @db.Date
+  note         String?
+  status       DebtStatus @default(OPEN)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments     DebtPayment[]
+  transactions Transaction[]
+  reminders    Reminder[]
+
+  @@index([userId, status])
+  @@index([userId, dueDate])
+  @@index([userId, updatedAt])
+  @@map("so_no")
+}
+
+model DebtPayment {
+  id            String   @id @default(uuid()) @db.Uuid
+  debtId        String   @db.Uuid
+  accountId     String?  @db.Uuid
+  transactionId String?  @unique @db.Uuid
+  amount        BigInt
+  paidAt        DateTime
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  debt        Debt         @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@index([debtId, deletedAt])
+  @@index([debtId, updatedAt])
+  @@map("thanh_toan_no")
+}
+
+// ─── Nhóm sự kiện ─────────────────────────────────────────────────────────────
+
+model EventGroup {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  name      String
+  color     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events Event[]
+
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("nhom_su_kien")
+}
+
+// ─── Lịch lặp lại ────────────────────────────────────────────────────────────
+
+model RecurrenceRule {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  loaiLap       String    // DAILY | WEEKLY | MONTHLY | YEARLY
+  ngayKet       DateTime? @db.Date  // ngày kết thúc lặp (tùy chọn)
+  ngayTrongTuan String?   // vd "MO,WE,FR"
+  khoangCach    Int       @default(1)
+  soLanLap      Int?      // số lần lặp tối đa (null = vô hạn)
+  ngayKetThuc   DateTime? @db.Date
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events Event[]
+
+  @@index([userId])
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("lich_lap_lai")
+}
+
+// ─── Sự kiện ─────────────────────────────────────────────────────────────────
+
+model Event {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  groupId          String?   @db.Uuid
+  recurrenceRuleId String?   @db.Uuid
+  title            String
+  description      String?
+  location         String?
+  startAt          DateTime
+  endAt            DateTime
+  allDay           Boolean   @default(false)
+  rrule            String?   // chuỗi lặp iCalendar (shortcut, ưu tiên dùng)
+  remindMinutes    Int?
+  color            String?
+  trangThai        String?   // PENDING | CONFIRMED | COMPLETED | CANCELLED
+  trangThaiBan     Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group          EventGroup?     @relation(fields: [groupId], references: [id])
+  recurrenceRule RecurrenceRule? @relation(fields: [recurrenceRuleId], references: [id])
+  reminders      Reminder[]
+  transactions   Transaction[]
+
+  @@index([userId, startAt])
+  @@index([userId, updatedAt])
+  @@index([userId, groupId])
+  @@map("su_kien")
+}
+
+// ─── Nhắc nhở ─────────────────────────────────────────────────────────────────
+
+model Reminder {
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @db.Uuid
+  eventId         String?        @db.Uuid
+  recurringBillId String?        @db.Uuid
+  debtId          String?        @db.Uuid
+  thoiGianTruoc   Int            // số phút trước
+  phuongThuc      ReminderMethod @default(IN_APP)
+  isSent          Boolean        @default(false)
+  scheduledAt     DateTime       // thời điểm gửi nhắc
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event         Event?         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  recurringBill RecurringBill? @relation(fields: [recurringBillId], references: [id], onDelete: Cascade)
+  debt          Debt?          @relation(fields: [debtId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scheduledAt])
+  @@index([isSent, scheduledAt])
+  @@map("nhac_nho")
+}
+
+// ─── Thông báo ────────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String
+  content   String
+  isRead    Boolean          @default(false)
+  refId     String?          // ID của bản ghi liên quan (event, bill, debt, budget...)
+  refModel  String?          // tên model liên quan
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("thong_bao")
+}
+
+// ─── Quản trị & Dữ liệu hệ thống (Admin) ──────────────────────────────────────
+
+model StandardCategory {
+  id        String          @id @default(uuid()) @db.Uuid
+  name      String
+  type      TransactionType
+  icon      String?
+  color     String?
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([name, type])
+  @@map("danh_muc_chuan")
+}
+
+model IconLibrary {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  name      String
+  category  String?
+  url       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("bieu_tuong")
+}
+
+model Currency {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique // VND, USD, EUR, JPY...
+  name         String
+  symbol       String
+  exchangeRate Float    @default(1) // giá trị quy đổi tham chiếu sang VND
+  isDefault    Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("don_vi_tien_te")
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @db.Uuid
+  action      String   // REGISTER, LOGIN, LOCK_USER, RESET_PASSWORD, ...
+  targetModel String?
+  targetId    String?
+  detail      String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@map("nhat_ky_hoat_dong")
+}
+
+// ─── Đồng bộ offline ──────────────────────────────────────────────────────────
+
+// Khóa phân tán cho scheduler: mỗi lượt chạy phải giành được khóa trong DB,
+// nhờ vậy nhiều instance API không chạy trùng tác vụ tự động.
+model SchedulerLock {
+  name        String    @id
+  lockedUntil DateTime?
+  lockedBy    String?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("khoa_tac_vu")
+}
+
+// Lưu kết quả các thao tác client gửi qua /sync/push để retry không bị chạy lại.
+// Khóa duy nhất theo (user, thiết bị, mã thao tác do client sinh).
+model SyncMutation {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @db.Uuid
+  deviceId         String
+  clientMutationId String
+  statusCode       Int
+  responseText     String?
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId, clientMutationId])
+  @@index([userId, createdAt])
+  @@map("dong_bo_thao_tac")
+}
+
+// ─── Cài đặt người dùng ───────────────────────────────────────────────────────
+
+// Mỗi người dùng có đúng một dòng cài đặt. Tạo lười (lazy) ở lần đọc đầu tiên
+// nên không cần seed khi đăng ký. Các trường ở đây là lựa chọn hiển thị/tiện ích,
+// không ảnh hưởng tới nghiệp vụ tiền tệ.
+model UserSetting {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @db.Uuid
+  language         String   @default("vi")              // vi | en
+  currency         String   @default("VND")             // mã tiền tệ hiển thị
+  timeZone         String   @default("Asia/Ho_Chi_Minh")
+  weekStart        Int      @default(1)                 // 0 = Chủ nhật, 1 = Thứ hai
+  theme            String   @default("system")          // system | light | dark
+  defaultAccountId String?  @db.Uuid                    // ví mặc định khi tạo giao dịch
+  notifyPush       Boolean  @default(true)
+  notifyEmail      Boolean  @default(false)
+  notifyBill       Boolean  @default(true)
+  notifyBudget     Boolean  @default(true)
+  notifyDebt       Boolean  @default(true)
+  monthlyStartDay  Int      @default(1)                 // ngày bắt đầu chu kỳ tháng (1-28)
+  extra            Json?                                // cài đặt mở rộng cho client
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cai_dat_nguoi_dung")
+}
+
+// ─── Tệp tải lên (ảnh đại diện, ảnh hóa đơn) ─────────────────────────────────
+
+// Lưu trực tiếp trong PostgreSQL để không phụ thuộc ổ đĩa tạm của Render/Docker.
+// Chỉ nhận ảnh nhỏ (mặc định 2MB) và đã kiểm tra magic bytes; với ảnh lớn nên
+// chuyển sang object storage (S3/R2) và chỉ lưu URL.
+model UploadedFile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  kind      String   @default("other") // avatar | receipt | other
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("tep_tin")
+}

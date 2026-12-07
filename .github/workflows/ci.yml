@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: life-manager
+
+jobs:
+  test:
+    name: Unit test + smoke test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lifemanager
+          POSTGRES_PASSWORD: lifemanager
+          POSTGRES_DB: lifemanager
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lifemanager"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-test-secret-khong-dung-cho-production
+      DATABASE_URL: postgresql://lifemanager:lifemanager@localhost:5432/lifemanager?schema=public
+      TZ_OFFSET_MINUTES: 420
+      RATE_LIMIT_MAX: 2000
+      API_DOCS_ENABLED: 'true'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: life-manager/package-lock.json
+
+      - name: Cài dependency
+        run: npm ci
+
+      - name: Sinh Prisma Client
+        run: npx prisma generate
+
+      - name: Chạy migration
+        run: npx prisma migrate deploy
+
+      - name: Unit test
+        run: npm test
+
+      - name: Smoke test end-to-end
+        run: |
+          node src/server.js > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/health/ready > /dev/null; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "API không khởi động được"
+            cat server.log
+            exit 1
+          fi
+
+          npm run smoke
+
+  docker:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build -t life-manager-api:ci .
