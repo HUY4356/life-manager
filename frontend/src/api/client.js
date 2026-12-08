@@ -5,6 +5,7 @@ import {
   enqueueMutation,
   getCachedResponse,
   isSyncableMutation,
+  removeCachedResponse,
   setCachedResponse,
 } from '../lib/offlineDb.js';
 
@@ -179,7 +180,11 @@ export async function request(input, options = {}) {
   // Đang offline: xếp hàng ngay, không chờ fetch thất bại.
   if (offlineQueue && isWrite && typeof navigator !== 'undefined' && navigator.onLine === false) {
     const queued = await tryEnqueue(method, input, fetchOptions.body);
-    if (queued.queued) return queued.response;
+    if (queued.queued) {
+      // Xoá bản ghi đã cache để UI ẩn ngay khi người dùng xóa mềm offline.
+      if (method === 'DELETE' && cacheKey) await removeCachedResponse(cacheKey, ownerId);
+      return queued.response;
+    }
   }
 
   // Đang offline: trả dữ liệu đã lưu trước khi thử mạng.

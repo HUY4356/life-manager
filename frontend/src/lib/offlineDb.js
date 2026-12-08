@@ -257,6 +257,16 @@ export async function getCachedResponse(key, ownerId = null) {
   }
 }
 
+/** Xóa phản hồi GET đã lưu (dùng sau khi xóa mềm bản ghi khi offline để UI ẩn ngay). */
+export async function removeCachedResponse(key, ownerId = null) {
+  try {
+    await del(key, responseStore);
+  } catch {
+    // IndexedDB bị chặn: bỏ qua, không làm hỏng luồng chính.
+  }
+  notify();
+}
+
 /** Xóa sạch hàng đợi khi đăng xuất, tránh đẩy nhầm dữ liệu sang tài khoản khác. */
 export async function clearOfflineData() {
   await del(OUTBOX_KEY, store).catch(() => undefined);
