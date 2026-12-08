@@ -50,3 +50,12 @@ Dữ liệu PostgreSQL nằm trong volume `postgres_data`. Chỉ dùng `docker c
 ### Cấu hình khi triển khai
 
 Đặt `JWT_SECRET` mạnh trong `backend-API/.env`, đặt `CORS_ORIGIN` theo domain cần thiết nếu API được gọi trực tiếp từ origin khác, và đổi thông tin PostgreSQL trong file `.env` ở thư mục gốc. Hãy dùng mật khẩu PostgreSQL URL-safe (chẳng hạn chuỗi hex ngẫu nhiên), vì Compose ghép mật khẩu đó vào `DATABASE_URL`. Đặt frontend sau HTTPS reverse proxy khi public ứng dụng.
+
+Khi triển khai thật, đặt trong `.env` ở thư mục gốc:
+
+```dotenv
+NODE_ENV=production
+TRUST_PROXY=1   # 1 hop proxy (Nginx/Render); dùng false nếu gọi trực tiếp
+```
+
+`NODE_ENV=production` giúp API không trả `resetToken` trong response quên mật khẩu và bật HSTS. Ngoài ra nên đặt `API_DOCS_ENABLED=false` nếu không muốn công khai `/docs`, và cấu hình `RESEND_API_KEY`, `EMAIL_FROM`, `APP_PUBLIC_URL` để gửi email đặt lại mật khẩu.

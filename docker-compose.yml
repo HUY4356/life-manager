@@ -26,6 +26,10 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER:-lifemanager}:${POSTGRES_PASSWORD:-lifemanager}@db:5432/${POSTGRES_DB:-lifemanager}?schema=public"
       HOST: 0.0.0.0
+      # Compose đọc các biến này từ .env ở thư mục gốc (hoặc biến môi trường shell).
+      # Khi triển khai thật: NODE_ENV=production, TRUST_PROXY=1 (sau Nginx/Render).
+      NODE_ENV: ${NODE_ENV:-development}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
     depends_on:
       db:
         condition: service_healthy
