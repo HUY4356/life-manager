@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { AlertTriangle, CloudOff, RefreshCw } from 'lucide-react';
 import { syncNow, useSyncStatus } from '../../api/sync.js';
-import { clearConflicts } from '../../lib/offlineDb.js';
+import { ConflictManager } from './ConflictManager.jsx';
 
 const TONES = {
   amber:
@@ -17,6 +18,7 @@ const TONES = {
  */
 export function OfflineBanner() {
   const { online, pending, syncing, conflicts } = useSyncStatus();
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   if (online && pending === 0 && !syncing && conflicts === 0) return null;
 
@@ -46,10 +48,11 @@ export function OfflineBanner() {
   }
 
   return (
-    <div
-      role="status"
-      className={`mb-4 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs sm:text-sm ${TONES[tone]}`}
-    >
+    <>
+      <div
+        role="status"
+        className={`mb-4 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs sm:text-sm ${TONES[tone]}`}
+      >
       <Icon className={`w-4 h-4 shrink-0 ${syncing ? 'animate-spin' : ''}`} />
       <span className="min-w-0 flex-1">{text}</span>
       {online && pending > 0 && !syncing && (
@@ -64,13 +67,15 @@ export function OfflineBanner() {
       {conflicts > 0 && (
         <button
           type="button"
-          onClick={() => clearConflicts()}
+          onClick={() => setConflictOpen(true)}
           className="rounded-lg border border-current/30 px-2.5 py-1 font-medium hover:bg-white/40 dark:hover:bg-black/20"
-          title="Ẩn cảnh báo. Các thao tác này đã bị server từ chối, hãy kiểm tra lại dữ liệu."
+          title="Xem chi tiết từng thao tác bị từ chối và quyết định giữ lại, hủy hoặc thử lại sau."
         >
-          Bỏ qua
+          Quản lý xung đột
         </button>
       )}
     </div>
+    <ConflictManager open={conflictOpen} onClose={() => setConflictOpen(false)} />
+    </>
   );
 }

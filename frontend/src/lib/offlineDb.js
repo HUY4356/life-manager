@@ -218,6 +218,21 @@ export async function clearConflicts() {
   notify();
 }
 
+/** Xóa một số bản ghi xung đột theo clientMutationId (dùng khi người dùng chọn "thử lại" hoặc "hủy từng thao tác"). */
+export async function removeConflicts(ids) {
+  if (!ids.length) return Promise.resolve();
+  const remove = new Set(ids);
+  await update(
+    CONFLICTS_KEY,
+    (existing) =>
+      (Array.isArray(existing) ? existing : []).filter(
+        (item) => !remove.has(item.clientMutationId),
+      ),
+    store,
+  );
+  notify();
+}
+
 /**
  * Lưu bản sao phản hồi GET để đọc khi mất mạng.
  * `ownerId` giúp không trả dữ liệu của tài khoản trước cho tài khoản khác trên cùng thiết bị.
