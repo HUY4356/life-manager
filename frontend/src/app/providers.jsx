@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { authStore } from '../store/useAuthStore.js';
 import { themeStore } from '../store/useThemeStore.js';
 import { authApi } from '../api/auth.js';
+import { getSyncState, initSync, subscribeSync, syncNow } from '../api/sync.js';
 import { ToastProvider } from '../components/ui/Toast.jsx';
 
 const QueryContext = createContext(null);
@@ -30,8 +31,31 @@ export function Providers({ children }) {
       if (queryClient) {
         queryClient.invalidateQueries({ predicate: () => true });
       }
+      // Đăng nhập/token mới: đẩy hàng đợi còn sót rồi kiểm tra dữ liệu mới.
+      if (authStore.accessToken) syncNow().catch(() => undefined);
     });
     return unsub;
+  }, [queryClient]);
+
+  // Khởi động đồng bộ offline và refetch khi hàng đợi vừa được đẩy lên server.
+  useEffect(() => {
+    initSync();
+    let lastChangedAt = getSyncState().lastChangedAt ?? 0;
+    const unsub = subscribeSync(() => {
+      const state = getSyncState();
+      if ((state.lastChangedAt ?? 0) !== lastChangedAt) {
+        lastChangedAt = state.lastChangedAt ?? 0;
+        queryClient.invalidateQueries({ predicate: () => true });
+      }
+    });
+    return unsub;
+  }, [queryClient]);
+
+  // Có mạng trở lại: refetch để thấy dữ liệu mới từ thiết bị khác.
+  useEffect(() => {
+    const onOnline = () => queryClient.invalidateQueries({ predicate: () => true });
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, [queryClient]);
 
   useEffect(() => {
@@ -42,8 +66,10 @@ export function Providers({ children }) {
       .then((user) => {
         if (active) authStore.user = user;
       })
-      .catch(() => {
-        if (active) authStore.clear();
+      .catch((err) => {
+        // Chỉ xóa phiên khi token thực sự bị từ chối. Khi offline, lỗi mạng
+        // không được đăng xuất người dùng khỏi ứng dụng.
+        if (active && err?.status === 401) authStore.clear();
       });
 
     authApi.getSettings()

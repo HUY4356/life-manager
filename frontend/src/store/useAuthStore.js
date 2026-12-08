@@ -83,3 +83,30 @@ export const authStore = {
     }
   },
 };
+
+/**
+ * Id người dùng hiện tại. Ưu tiên hồ sơ đã tải; nếu chưa có thì đọc `sub` trong JWT.
+ * Dùng để gắn chủ cho outbox/cache offline, tránh lẫn dữ liệu giữa các tài khoản.
+ */
+export function getCurrentUserId() {
+  const fromProfile = authStore.user?.id;
+  if (fromProfile) return fromProfile;
+
+  const token = authStore.accessToken;
+  if (!token) return null;
+  try {
+    if (typeof globalThis.atob !== 'function') return null;
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+    // JWT dùng base64url không padding; atob cần đủ 4 ký tự.
+    const padded = normalized.padEnd(
+      normalized.length + ((4 - (normalized.length % 4)) % 4),
+      '=',
+    );
+    const decoded = JSON.parse(globalThis.atob(padded));
+    return typeof decoded?.sub === 'string' ? decoded.sub : null;
+  } catch {
+    return null;
+  }
+}

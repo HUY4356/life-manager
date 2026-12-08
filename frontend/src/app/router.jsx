@@ -9,6 +9,7 @@ import MainLayout from './layouts/MainLayout.jsx';
 const LoginPage = lazy(() => import('../features/auth/pages/Login.jsx'));
 const RegisterPage = lazy(() => import('../features/auth/pages/Register.jsx'));
 const ForgotPasswordPage = lazy(() => import('../features/auth/pages/ForgotPassword.jsx'));
+const ResetPasswordPage = lazy(() => import('../features/auth/pages/ResetPassword.jsx'));
 const DashboardPage = lazy(() => import('../features/dashboard/pages/Dashboard.jsx'));
 const AccountsPage = lazy(() => import('../features/accounts/pages/AccountsPage.jsx'));
 const CategoriesPage = lazy(() => import('../features/categories/pages/CategoriesPage.jsx'));
@@ -120,6 +121,10 @@ export const router = createBrowserRouter([
   {
     path: '/forgot-password',
     element: <AuthLayout>{withSuspense(<ForgotPasswordPage />)}</AuthLayout>,
+  },
+  {
+    path: '/reset-password',
+    element: <AuthLayout>{withSuspense(<ResetPasswordPage />)}</AuthLayout>,
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

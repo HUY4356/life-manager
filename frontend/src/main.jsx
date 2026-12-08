@@ -12,3 +12,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </Providers>
   </React.StrictMode>,
 );
+
+// Đăng ký service worker ở bản build để mở app và xem dữ liệu đã cache khi offline.
+// Không đăng ký ở dev để tránh cache làm nhiễu quá trình phát triển.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Đăng ký thất bại (trình duyệt cũ / chế độ riêng tư) không được chặn app.
+    });
+  });
+}

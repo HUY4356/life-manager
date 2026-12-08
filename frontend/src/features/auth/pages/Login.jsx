@@ -34,7 +34,7 @@ export default function LoginPage() {
         ? { email: data.identifier, password: data.password }
         : { username: data.identifier, password: data.password };
       const res = await authApi.login(payload);
-      setSession(res);
+      await setSession(res);
       navigate('/');
     } catch (err) {
       setError(err.message || 'Đăng nhập thất bại');

@@ -1,5 +1,6 @@
 import { api } from './client.js';
 import { authStore } from '../store/useAuthStore.js';
+import { clearOfflineData } from '../lib/offlineDb.js';
 
 export const authApi = {
   register: (data) => api.post('/auth/register', data),
@@ -23,13 +24,23 @@ export const authApi = {
 };
 
 /** Lưu session sau khi đăng nhập / lấy thông tin me */
-export function setSession({ accessToken, refreshToken, user }) {
+export async function setSession({ accessToken, refreshToken, user }) {
+  const previousUserId = authStore.user?.id ?? null;
+  const nextUserId = user?.id ?? null;
+  // Đăng nhập tài khoản khác trên cùng trình duyệt: xóa dữ liệu offline cũ
+  // TRƯỚC khi đặt token mới để không đẩy nhầm thao tác sang tài khoản khác.
+  if (previousUserId && nextUserId && previousUserId !== nextUserId) {
+    await clearOfflineData();
+  }
   authStore.accessToken = accessToken;
   authStore.refreshToken = refreshToken;
   authStore.user = user;
   authStore.persistRefreshToSecure();
 }
 
-export function clearSession() {
+export async function clearSession() {
+  // Xóa phiên trước để không phát sinh request mới, rồi xóa hàng đợi offline
+  // và cache đọc để không đẩy nhầm dữ liệu sang tài khoản khác.
   authStore.clear();
+  await clearOfflineData();
 }

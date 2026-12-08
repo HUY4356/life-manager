@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { theme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState('profile');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePass, setDeletePass] = useState('');
@@ -143,7 +143,7 @@ export default function SettingsPage() {
   const updateSettingsMut = useMutation({
     mutationFn: (payload) => authApi.updateSettings(payload),
     onSuccess: (data) => {
-      applyTheme(data.theme);
+      setTheme(data.theme, { persistRemote: false });
       queryClient.invalidateQueries({ queryKey: ['settings'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast.success('Đã lưu cài đặt ứng dụng');

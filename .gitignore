@@ -1,5 +1,7 @@
 .env
 .env.*
+# Giữ lại các file mẫu cấu hình để người khác clone về biết cần đặt biến gì.
+!.env.example
 node_modules
 dist
 

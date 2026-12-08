@@ -1,10 +1,16 @@
-import { authStore } from '../store/useAuthStore';
+import { authStore, getCurrentUserId } from '../store/useAuthStore';
+import { API_BASE_URL } from './base.js';
+import {
+  assignClientId,
+  enqueueMutation,
+  getCachedResponse,
+  isSyncableMutation,
+  setCachedResponse,
+} from '../lib/offlineDb.js';
 
 let refreshPromise = null;
 
-/** Lấy base URL từ env hoặc mặc định same-origin (/api proxy qua Vite dev) */
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/+$/, '');
-export const API_BASE_URL = BASE_URL;
+export { API_BASE_URL };
 
 /** Chuyển đường dẫn tương đối (/uploads/...) sang URL gọi qua API proxy */
 export function resolveAssetUrl(url) {
@@ -13,9 +19,9 @@ export function resolveAssetUrl(url) {
     return url;
   }
   if (url.startsWith('/')) {
-    return `${BASE_URL}${url}`;
+    return `${API_BASE_URL}${url}`;
   }
-  return `${BASE_URL}/${url}`;
+  return `${API_BASE_URL}/${url}`;
 }
 
 /** Chuẩn hoá lỗi từ API */
@@ -29,6 +35,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Lỗi mất mạng thân thiện với người dùng (không lộ "Failed to fetch"). */
+function offlineError(isWrite) {
+  return new ApiError(
+    0,
+    'OFFLINE',
+    isWrite
+      ? 'Cần kết nối mạng để thực hiện thao tác này.'
+      : 'Không có kết nối mạng và chưa có dữ liệu đã lưu cho mục này.',
+  );
+}
+
 /** Tự làm mới access token khi gặp 401 (chỉ một lượt, tránh vòng lặp) */
 async function refreshAccessToken() {
   if (refreshPromise) return refreshPromise;
@@ -37,7 +54,7 @@ async function refreshAccessToken() {
     if (!refreshToken) throw new ApiError(401, 'NO_REFRESH_TOKEN', 'Không có refresh token');
 
     try {
-      const res = await fetch(`${BASE_URL}/auth/refresh`, {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
@@ -55,24 +72,155 @@ async function refreshAccessToken() {
   return refreshPromise;
 }
 
-/** Gửi request kèm token, tự refresh khi 401 */
+/** Lấy đường dẫn API tương đối (bỏ origin nếu input là URL đầy đủ). */
+function normalizePath(input) {
+  if (input.startsWith('http://') || input.startsWith('https://')) {
+    try {
+      const url = new URL(input);
+      return `${url.pathname}${url.search}`;
+    } catch {
+      return input;
+    }
+  }
+  return input;
+}
+
+/** Khóa cache đọc ổn định giữa URL tương đối và URL tuyệt đối. */
+function cacheKeyFor(input) {
+  const path = normalizePath(input);
+  if (API_BASE_URL && path.startsWith(`${API_BASE_URL}/`)) {
+    return path.slice(API_BASE_URL.length);
+  }
+  return path;
+}
+
+/** Phản hồi tạm cho thao tác đã xếp hàng, để UI cập nhật ngay khi offline. */
+function optimisticResponse(method, path, body) {
+  if (method === 'DELETE') return null;
+  const pathname = path.split('?')[0];
+  if (pathname === '/notifications/read-all' || pathname === '/notifications/read') {
+    return { count: 0, _offline: true };
+  }
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
+    return { ...body, _offline: true };
+  }
+  return { _offline: true };
+}
+
+/**
+ * Đưa thao tác ghi vào outbox IndexedDB khi không gọi được server.
+ * Trả về { queued: false } nếu endpoint không thuộc phạm vi đồng bộ
+ * (đăng nhập, upload, admin...).
+ */
+async function tryEnqueue(method, input, rawBody) {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    return { queued: false };
+  }
+  const path = normalizePath(input);
+  if (!isSyncableMutation(method, path)) {
+    return { queued: false };
+  }
+
+  let body;
+  if (typeof rawBody === 'string') {
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return { queued: false };
+    }
+  } else if (rawBody !== undefined) {
+    body = rawBody;
+  }
+
+  const finalBody = assignClientId(method, path, body);
+  try {
+    await enqueueMutation({
+      method,
+      path,
+      body: finalBody,
+      ownerId: getCurrentUserId(),
+    });
+  } catch {
+    // IndexedDB bị chặn/đầy: để lỗi mạng hiện ra thay vì giả vờ đã lưu.
+    return { queued: false };
+  }
+
+  // Cập nhật hồ sơ ngay trên thiết bị để sidebar/avatar phản ánh thay đổi offline.
+  if (method === 'PATCH' && path.split('?')[0] === '/auth/me' && finalBody) {
+    authStore.user = { ...(authStore.user ?? {}), ...finalBody };
+  }
+
+  return { queued: true, response: optimisticResponse(method, path, finalBody) };
+}
+
+/** Gửi request kèm token, tự refresh khi 401, tự xếp hàng khi offline. */
 export async function request(input, options = {}) {
-  const url = input.startsWith('http') ? input : `${BASE_URL}${input}`;
-  const headers = { ...options.headers };
+  const url = input.startsWith('http') ? input : `${API_BASE_URL}${input}`;
+  const { offlineQueue = true, cacheResponse = true, ...fetchOptions } = options;
+  const method = String(fetchOptions.method ?? 'GET').toUpperCase();
+  const headers = { ...fetchOptions.headers };
   const token = authStore.accessToken;
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  let res = await fetch(url, { ...options, headers });
+  // Không thử refresh token cho các endpoint xác thực công khai: 401 ở đây là
+  // sai thông tin đăng nhập / token không hợp lệ, cần trả đúng lỗi cho người dùng
+  // thay vì biến thành "phiên đăng nhập đã hết hạn".
+  const isAuthEndpoint = /^\/auth\/(login|register|refresh|forgot-password|reset-password)(\/|$|\?)/.test(
+    normalizePath(input),
+  );
+  const isWrite = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+  const isRead = method === 'GET';
+  const cacheKey = isRead && cacheResponse ? cacheKeyFor(input) : null;
+  // Chỉ cache dữ liệu gắn với người dùng khi đã biết id, tránh lẫn dữ liệu
+  // giữa các tài khoản trên cùng trình duyệt.
+  const ownerId = getCurrentUserId();
+  const cacheAllowed = Boolean(cacheKey) && (!token || Boolean(ownerId));
+
+  // Đang offline: xếp hàng ngay, không chờ fetch thất bại.
+  if (offlineQueue && isWrite && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const queued = await tryEnqueue(method, input, fetchOptions.body);
+    if (queued.queued) return queued.response;
+  }
+
+  // Đang offline: trả dữ liệu đã lưu trước khi thử mạng.
+  if (cacheKey && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const cached = await getCachedResponse(cacheKey, ownerId);
+    if (cached !== undefined) return cached;
+  }
+
+  let res;
+  try {
+    res = await fetch(url, { ...fetchOptions, headers });
+  } catch {
+    // Mất mạng giữa chừng: thao tác ghi được xếp hàng, thao tác đọc dùng cache.
+    if (offlineQueue && isWrite) {
+      const queued = await tryEnqueue(method, input, fetchOptions.body);
+      if (queued.queued) return queued.response;
+    }
+    if (cacheKey) {
+      const cached = await getCachedResponse(cacheKey, ownerId);
+      if (cached !== undefined) return cached;
+    }
+    throw offlineError(isWrite);
+  }
 
   // Nếu 401 -> thử refresh token rồi retry 1 lần
-  if (res.status === 401 && !options._retried) {
+  if (res.status === 401 && !isAuthEndpoint) {
     try {
       await refreshAccessToken();
-      headers.Authorization = `Bearer ${authStore.accessToken}`;
-      res = await fetch(url, { ...options, headers, _retried: true });
     } catch {
       authStore.clear();
       throw new ApiError(401, 'SESSION_EXPIRED', 'Phiên đăng nhập đã hết hạn');
+    }
+    headers.Authorization = `Bearer ${authStore.accessToken}`;
+    try {
+      res = await fetch(url, { ...fetchOptions, headers });
+    } catch {
+      if (cacheKey) {
+        const cached = await getCachedResponse(cacheKey, ownerId);
+        if (cached !== undefined) return cached;
+      }
+      throw offlineError(isWrite);
     }
   }
 
@@ -80,19 +228,32 @@ export async function request(input, options = {}) {
     let code = 'BAD_REQUEST';
     let message = 'Lỗi kết nối';
     let details;
+    let body;
     try {
-      const body = await res.json();
+      body = await res.json();
       code = body.error || code;
       message = body.message || message;
       details = body.details;
     } catch {
       message = res.statusText || message;
     }
+
+    // Service worker đời cũ có thể trả 503 OFFLINE thay vì để fetch thất bại.
+    if (cacheKey && res.status === 503 && body?.error === 'OFFLINE') {
+      const cached = await getCachedResponse(cacheKey, ownerId);
+      if (cached !== undefined) return cached;
+    }
+
     throw new ApiError(res.status, code, message, details);
   }
 
   if (res.status === 204) return null;
-  return res.json();
+  const data = await res.json();
+  if (cacheAllowed) {
+    // Không chờ ghi cache: UI không nên bị chậm vì IndexedDB.
+    setCachedResponse(cacheKey, data, ownerId);
+  }
+  return data;
 }
 
 /** Tải ảnh nhị phân trực tiếp lên POST /uploads?kind=avatar|receipt|other */
@@ -101,6 +262,8 @@ export async function uploadImage(file, kind = 'other') {
     method: 'POST',
     headers: { 'Content-Type': file.type || 'image/png' },
     body: file,
+    // Ảnh không đồng bộ nhị phân; luôn cần mạng.
+    offlineQueue: false,
   });
 }
 

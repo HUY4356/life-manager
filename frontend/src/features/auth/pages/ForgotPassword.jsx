@@ -12,6 +12,7 @@ export default function ForgotPasswordPage() {
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState('');
   const [devToken, setDevToken] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,10 +24,14 @@ export default function ForgotPasswordPage() {
       const res = await authApi.forgotPassword({ email });
       setMessage(res.message || 'Đã gửi mã đặt lại mật khẩu');
       if (res.resetToken) {
+        // Chế độ development chưa cấu hình email: hiện token để test nhanh.
         setDevToken(res.resetToken);
         setToken(res.resetToken);
+        setStep(2);
+      } else {
+        // Production: người dùng mở liên kết trong email để đặt lại mật khẩu.
+        setEmailSent(true);
       }
-      setStep(2);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -68,6 +73,12 @@ export default function ForgotPasswordPage() {
 
       {step === 1 ? (
         <form onSubmit={handleRequest} className="space-y-4">
+          {emailSent && (
+            <p className="text-sm text-gray-600 dark:text-slate-300">
+              Vui lòng mở liên kết trong email để đặt mật khẩu mới. Nếu chưa nhận được,
+              hãy kiểm tra hộp thư rác hoặc gửi lại yêu cầu.
+            </p>
+          )}
           <Input
             label="Email tài khoản"
             type="email"

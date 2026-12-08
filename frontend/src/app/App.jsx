@@ -25,8 +25,10 @@ import { authStore } from '../store/useAuthStore.js';
 import { authApi, clearSession } from '../api/auth.js';
 import { resolveAssetUrl } from '../api/client.js';
 import { notificationsApi } from '../api/lifeApi.js';
+import { getSyncState, syncNow } from '../api/sync.js';
 import { useIsDesktop } from '../hooks/useMediaQuery.jsx';
 import { ThemeToggle } from '../components/ui/ThemeToggle.jsx';
+import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
 
 const NAV_GROUPS = [
   {
@@ -88,6 +90,20 @@ export default function App() {
   const unreadCount = unreadData?.unreadCount ?? 0;
 
   const handleLogout = async () => {
+    // Thử đẩy thao tác còn chờ trước khi đăng xuất; nếu vẫn còn thì cảnh báo.
+    if (getSyncState().pending > 0) {
+      await syncNow();
+    }
+    const pending = getSyncState().pending;
+    if (
+      pending > 0 &&
+      !window.confirm(
+        `Còn ${pending} thao tác chưa đồng bộ. Đăng xuất sẽ bỏ các thay đổi này. Tiếp tục?`,
+      )
+    ) {
+      return;
+    }
+
     const refreshToken = authStore.refreshToken;
     if (refreshToken) {
       try {
@@ -97,7 +113,7 @@ export default function App() {
       }
     }
     setDrawerOpen(false);
-    clearSession();
+    await clearSession();
     queryClient.clear();
     navigate('/login');
   };
@@ -244,6 +260,7 @@ export default function App() {
       {/* Main Content */}
       <div className={`flex-1 min-w-0 ${isDesktop ? 'md:pl-64' : ''}`}>
         <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8">
+          <OfflineBanner />
           <Outlet />
         </main>
       </div>

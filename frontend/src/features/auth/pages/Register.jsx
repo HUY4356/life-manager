@@ -46,7 +46,7 @@ export default function RegisterPage() {
         ...(data.phone ? { phone: data.phone } : {}),
       };
       const session = await authApi.register(payload);
-      setSession(session);
+      await setSession(session);
       navigate('/', { replace: true });
     } catch (err) {
       setError(err.message || 'Đăng ký thất bại');

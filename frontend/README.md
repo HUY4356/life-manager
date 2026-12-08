@@ -36,3 +36,53 @@ Thay `<backend-docker-network>` bằng network Docker mà backend đang tham gia
 Sau đó mở `http://localhost:8080`. Nếu API ở một domain riêng, build với
 `--build-arg VITE_API_BASE_URL=https://api.example.com` và cấu hình CORS của backend để
 cho phép domain frontend.
+
+## Offline-first
+
+Frontend hoạt động theo mô hình offline-first tối thiểu:
+
+- **Đọc khi mất mạng:** mỗi phản hồi `GET` thành công được lưu vào IndexedDB theo từng
+  người dùng. Khi không có mạng, `client.js` trả dữ liệu đã lưu để các trang vẫn hiển thị.
+- **Ghi khi mất mạng:** thao tác `POST/PUT/PATCH/DELETE` trên các module dữ liệu
+  (ví), giao dịch, ngân sách, tiết kiệm, nợ, hóa đơn, lịch, nhắc nhở, thông báo, cài đặt)
+  được đưa vào **outbox** trong IndexedDB. Khi có mạng, outbox được đẩy qua
+  `POST /sync/push`; backend chạy lại từng thao tác qua route REST tương ứng.
+- **Chống trùng:** mỗi thao tác có `clientMutationId`; các endpoint tạo mới nhận thêm
+  `id` UUID do client sinh. Một thao tác đã thành công sẽ không bị chạy lại khi retry.
+- **Phát hiện thay đổi từ thiết bị khác:** định kỳ (và khi có mạng trở lại) frontend gọi
+  `GET /sync/pull` theo cursor. Nếu có thay đổi, React Query refetch dữ liệu mới.
+- **App shell:** service worker cache HTML/JS/CSS/icon để mở ứng dụng khi offline. Service
+  worker **không** cache dữ liệu API; dữ liệu API do IndexedDB quản lý theo người dùng.
+
+Thanh trạng thái phía trên nội dung hiển thị khi đang offline, còn thao tác chờ, đang đồng
+bộ hoặc có thao tác bị server từ chối.
+
+### Kiểm tra offline
+
+Service worker chỉ đăng ký ở bản build production, không đăng ký khi `npm run dev`:
+
+```powershell
+npm run build
+npm run preview
+```
+
+Mở `http://localhost:4173`, đăng nhập, mở vài trang để dữ liệu được cache, sau đó bật
+DevTools → Network → **Offline** rồi tải lại trang. Ứng dụng vẫn mở, dữ liệu đã xem vẫn
+hiển thị; thử tạo một giao dịch mới, thanh trạng thái sẽ báo thao tác đang chờ. Tắt chế độ
+offline, thao tác sẽ tự đồng bộ.
+
+### Giới hạn đã biết
+
+- Chỉ thao tác trên các module dữ liệu người dùng được xếp hàng. Đăng nhập, đăng ký, upload
+  ảnh và module quản trị luôn cần mạng.
+- Ảnh không đồng bộ nhị phân; chỉ URL ảnh được lưu trong dữ liệu nghiệp vụ.
+- Thao tác tạo/sửa khi offline được lưu trong outbox và hiển thị trạng thái chờ; danh sách
+  trên trang sẽ cập nhật sau khi đồng bộ xong (không chèn bản ghi tạm vào mọi bộ lọc).
+- Đăng xuất sẽ thử đồng bộ trước; nếu vẫn còn thao tác chờ, ứng dụng cảnh báo và chỉ xóa
+  outbox/cache sau khi bạn xác nhận.
+- Dữ liệu offline nằm trong IndexedDB của trình duyệt; xóa dữ liệu trang sẽ xóa luôn cache.
+
+## Kiểm tra chất lượng
+
+Repo chưa cấu hình ESLint; CI kiểm tra bằng `npm run build`. Khi thêm ESLint, hãy cài dependency
+và cập nhật `package-lock.json` để `npm ci` trong CI/Docker vẫn chạy được.
