@@ -8,6 +8,7 @@ import { Input } from '../../../components/ui/Input.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { CategoryIcon } from '../../../lib/categoryIconRegistry.jsx';
 
 const COLOR_PRESETS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FDCB6E', '#6C5CE7', '#55EFC4', '#94a3b8'];
 const FALLBACK_ICONS = ['🍜', '🚗', '🏠', '🛍️', '🎮', '💊', '📚', '💰', '🎁', '📈', '📦'];
@@ -96,7 +97,7 @@ export default function CategoriesPage() {
         </Button>
       </header>
 
-      <div className="inline-flex rounded-xl bg-gray-100 dark:bg-slate-800 p-1">
+      <div className="inline-flex rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-sm">
         {[
           ['EXPENSE', 'Danh mục Chi tiêu'],
           ['INCOME', 'Danh mục Thu nhập'],
@@ -105,10 +106,10 @@ export default function CategoriesPage() {
             key={val}
             type="button"
             onClick={() => setType(val)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               type === val
-                ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
-                : 'text-gray-600 dark:text-slate-400'
+                ? 'bg-[#0095FF] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
             {label}
@@ -117,7 +118,7 @@ export default function CategoriesPage() {
       </div>
 
       {isLoading ? (
-        <div className="card py-10 text-center text-sm text-gray-500">Đang tải danh mục...</div>
+        <div className="card py-10 text-center text-sm text-slate-500">Đang tải danh mục...</div>
       ) : tree.length === 0 ? (
         <div className="card">
           <EmptyState
@@ -132,17 +133,12 @@ export default function CategoriesPage() {
             <div key={cat.id} className="card space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
-                    style={{ backgroundColor: `${cat.color || '#94a3b8'}22` }}
-                  >
-                    {cat.icon || '📦'}
-                  </div>
+                  <CategoryIcon category={cat} size="md" />
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 dark:text-slate-100 truncate">
+                    <p className="font-bold text-slate-900 dark:text-slate-100 truncate">
                       {cat.name}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-slate-400">
                       {cat.children?.length ?? 0} danh mục con
                     </p>
                   </div>
@@ -161,7 +157,7 @@ export default function CategoriesPage() {
                   </Button>
                   <Button
                     variant="ghost"
-                    className="px-2 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                    className="px-2 py-1.5 text-xs text-rose-500 hover:bg-rose-50"
                     onClick={() => deleteMut.mutate(cat.id)}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -170,28 +166,28 @@ export default function CategoriesPage() {
               </div>
 
               {cat.children?.length > 0 && (
-                <div className="pl-4 border-l-2 border-gray-100 dark:border-slate-800 space-y-1.5">
+                <div className="pl-4 border-l-2 border-sky-100 dark:border-slate-800 space-y-2">
                   {cat.children.map((child) => (
                     <div
                       key={child.id}
-                      className="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-gray-50 dark:bg-slate-800/60 text-sm"
+                      className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#F8FCFF] dark:bg-slate-800/60 text-sm border border-slate-100 dark:border-slate-800"
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        <span>{child.icon || '•'}</span>
-                        <span className="truncate">{child.name}</span>
+                      <span className="flex items-center gap-2.5 truncate">
+                        <CategoryIcon category={child} size="xs" />
+                        <span className="truncate font-medium text-slate-700 dark:text-slate-200">{child.name}</span>
                       </span>
                       <span className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => openEdit(child)}
-                          className="p-1 text-gray-400 hover:text-gray-700"
+                          className="p-1 text-slate-400 hover:text-[#0095FF]"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteMut.mutate(child.id)}
-                          className="p-1 text-gray-400 hover:text-red-600"
+                          className="p-1 text-slate-400 hover:text-rose-500"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

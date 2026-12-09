@@ -148,24 +148,24 @@ export default function DebtsPage() {
       {/* Tổng hợp */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="card">
-          <p className="text-xs text-gray-500">Tổng phải trả (Đi vay)</p>
-          <p className="text-lg sm:text-xl font-bold text-red-600 mt-1">
+          <p className="text-xs text-slate-500">Tổng phải trả (Đi vay)</p>
+          <p className="text-lg sm:text-xl font-bold text-rose-500 mt-1">
             {formatVND(summary?.totalBorrow ?? 0)}
           </p>
         </div>
         <div className="card">
-          <p className="text-xs text-gray-500">Tổng cần thu (Cho vay)</p>
-          <p className="text-lg sm:text-xl font-bold text-green-600 mt-1">
+          <p className="text-xs text-slate-500">Tổng cần thu (Cho vay)</p>
+          <p className="text-lg sm:text-xl font-bold text-emerald-600 mt-1">
             {formatVND(summary?.totalLend ?? 0)}
           </p>
         </div>
         <div className="card">
-          <p className="text-xs text-gray-500">Nợ ròng</p>
-          <p className="text-lg sm:text-xl font-bold mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
+          <p className="text-xs text-slate-500">Nợ ròng</p>
+          <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
         </div>
         <div className="card">
-          <p className="text-xs text-gray-500">Quá hạn / Sắp đến hạn</p>
-          <p className="text-lg sm:text-xl font-bold text-amber-600 mt-1">
+          <p className="text-xs text-slate-500">Quá hạn / Sắp đến hạn</p>
+          <p className="text-lg sm:text-xl font-bold text-amber-500 mt-1">
             {summary?.overdueCount ?? 0} / {summary?.upcomingCount ?? 0}
           </p>
         </div>

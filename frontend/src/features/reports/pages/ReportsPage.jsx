@@ -16,8 +16,9 @@ import {
 import { reportsApi } from '../../../api/lifeApi.js';
 import { formatVND, toDateString } from '../../../lib/format.js';
 import { Select } from '../../../components/ui/Select.jsx';
+import { CHART_DONUT_COLORS, CategoryIcon } from '../../../lib/categoryIconRegistry.jsx';
 
-const PIE_COLORS = ['#2563eb', '#16a34a', '#ca8a04', '#dc2626', '#9333ea', '#0d9488', '#ea580c'];
+const PIE_COLORS = CHART_DONUT_COLORS;
 
 function defaultRange() {
   const now = new Date();
@@ -132,25 +133,25 @@ export default function ReportsPage() {
           {/* KPI */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="card">
-              <p className="text-xs text-gray-500">Tổng thu</p>
-              <p className="text-lg sm:text-xl font-bold text-green-600 mt-1">
+              <p className="text-xs text-slate-500">Tổng thu</p>
+              <p className="text-lg sm:text-xl font-bold text-emerald-600 mt-1">
                 {formatVND(overview?.cashflow?.income)}
               </p>
             </div>
             <div className="card">
-              <p className="text-xs text-gray-500">Tổng chi</p>
-              <p className="text-lg sm:text-xl font-bold text-red-600 mt-1">
+              <p className="text-xs text-slate-500">Tổng chi</p>
+              <p className="text-lg sm:text-xl font-bold text-rose-500 mt-1">
                 {formatVND(overview?.cashflow?.expense)}
               </p>
             </div>
             <div className="card">
-              <p className="text-xs text-gray-500">Chênh lệch ròng</p>
-              <p className="text-lg sm:text-xl font-bold text-primary-600 mt-1">
+              <p className="text-xs text-slate-500">Chênh lệch ròng</p>
+              <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">
                 {formatVND(overview?.cashflow?.net)}
               </p>
             </div>
             <div className="card">
-              <p className="text-xs text-gray-500">Tỷ lệ tiết kiệm</p>
+              <p className="text-xs text-slate-500">Tỷ lệ tiết kiệm</p>
               <p className="text-lg sm:text-xl font-bold mt-1">
                 {overview?.cashflow?.savingsRate ?? 0}%
               </p>
@@ -160,20 +161,20 @@ export default function ReportsPage() {
           {/* Biểu đồ dòng tiền & Tỷ trọng danh mục */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="card">
-              <h2 className="font-semibold text-base mb-4">Biểu đồ dòng tiền Thu / Chi</h2>
+              <h2 className="font-bold text-base mb-4 text-slate-900 dark:text-slate-100">Biểu đồ dòng tiền Thu / Chi</h2>
               {(cashflow?.series?.length ?? 0) === 0 ? (
-                <p className="py-12 text-center text-sm text-gray-400">Chưa có dữ liệu trong khoảng này.</p>
+                <p className="py-12 text-center text-sm text-slate-400">Chưa có dữ liệu trong khoảng này.</p>
               ) : (
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={cashflow.series}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="period" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip formatter={(val) => formatVND(val)} />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" strokeOpacity={0.6} />
+                      <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                      <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
                       <Legend />
-                      <Bar dataKey="income" name="Thu nhập" fill="#16a34a" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expense" name="Chi tiêu" fill="#dc2626" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="income" name="Thu nhập" fill="#10B981" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="expense" name="Chi tiêu" fill="#F43F5E" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -181,9 +182,9 @@ export default function ReportsPage() {
             </div>
 
             <div className="card">
-              <h2 className="font-semibold text-base mb-4">Tỷ trọng chi tiêu theo danh mục</h2>
+              <h2 className="font-bold text-base mb-4 text-slate-900 dark:text-slate-100">Tỷ trọng chi tiêu theo danh mục</h2>
               {expenseCategories.length === 0 ? (
-                <p className="py-12 text-center text-sm text-gray-400">Chưa có chi tiêu trong khoảng này.</p>
+                <p className="py-12 text-center text-sm text-slate-400">Chưa có chi tiêu trong khoảng này.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                   <div className="h-64 w-full">
@@ -195,30 +196,33 @@ export default function ReportsPage() {
                           nameKey="categoryName"
                           innerRadius={45}
                           outerRadius={80}
+                          paddingAngle={3}
+                          stroke="none"
                         >
                           {expenseCategories.map((entry, idx) => (
                             <Cell
                               key={entry.categoryId ?? idx}
-                              fill={entry.color || PIE_COLORS[idx % PIE_COLORS.length]}
+                              fill={PIE_COLORS[idx % PIE_COLORS.length]}
                             />
                           ))}
                         </Pie>
-                        <Tooltip formatter={(val) => formatVND(val)} />
+                        <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <ul className="space-y-2 text-xs max-h-64 overflow-y-auto">
+                  <ul className="space-y-2.5 text-xs max-h-64 overflow-y-auto">
                     {expenseCategories.map((c, idx) => (
                       <li key={c.categoryId ?? idx} className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 truncate">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: c.color || PIE_COLORS[idx % PIE_COLORS.length] }}
+                            style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
                           />
-                          <span className="truncate">{c.categoryName}</span>
+                          <CategoryIcon category={{ name: c.categoryName, icon: c.icon }} size="xs" />
+                          <span className="truncate font-medium text-slate-700 dark:text-slate-200">{c.categoryName}</span>
                         </span>
-                        <span className="font-semibold shrink-0">
-                          {c.percent}% ({formatVND(c.total)})
+                        <span className="font-bold shrink-0 text-slate-900 dark:text-slate-100">
+                          {c.percent}%
                         </span>
                       </li>
                     ))}
@@ -241,13 +245,13 @@ export default function ReportsPage() {
                     <th className="py-2 text-right">Số dư</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(byAccount?.accounts ?? []).map((a) => (
-                    <tr key={a.accountId}>
-                      <td className="py-2.5 font-medium">{a.name}</td>
-                      <td className="py-2.5 text-right text-green-600">{formatVND(a.income, a.currency)}</td>
-                      <td className="py-2.5 text-right text-red-600">{formatVND(a.expense, a.currency)}</td>
-                      <td className="py-2.5 text-right font-bold">{formatVND(a.currentBalance, a.currency)}</td>
+                    <tr key={a.accountId} className="hover:bg-[#F8FCFF] dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 font-semibold text-slate-800 dark:text-slate-100">{a.name}</td>
+                      <td className="py-2.5 text-right font-medium text-emerald-600">{formatVND(a.income, a.currency)}</td>
+                      <td className="py-2.5 text-right font-medium text-rose-500">{formatVND(a.expense, a.currency)}</td>
+                      <td className="py-2.5 text-right font-bold text-slate-900 dark:text-slate-100">{formatVND(a.currentBalance, a.currency)}</td>
                     </tr>
                   ))}
                 </tbody>

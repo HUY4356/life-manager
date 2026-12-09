@@ -2,7 +2,7 @@ import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../store/useThemeStore.js';
 import { useQueryClient } from '../../app/providers.jsx';
 
-export function ThemeToggle({ variant = 'icon', className = '' }) {
+export function ThemeToggle({ variant = 'icon', tone = 'default', className = '' }) {
   const { theme, isDark, setTheme, toggle } = useTheme();
   const queryClient = useQueryClient();
 
@@ -51,15 +51,24 @@ export function ThemeToggle({ variant = 'icon', className = '' }) {
     );
   }
 
+  const toneClass =
+    tone === 'hero'
+      ? 'p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm'
+      : 'p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+
   return (
     <button
       type="button"
       onClick={handleToggle}
       aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       title={isDark ? 'Giao diện tối (bấm để bật sáng)' : 'Giao diện sáng (bấm để bật tối)'}
-      className={`p-2 rounded-lg text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors ${className}`}
+      className={`${toneClass} transition-colors ${className}`}
     >
-      {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+      {isDark ? (
+        <Sun className={`${tone === 'hero' ? 'w-4 h-4 text-amber-200' : 'w-5 h-5 text-amber-400'}`} />
+      ) : (
+        <Moon className={tone === 'hero' ? 'w-4 h-4' : 'w-5 h-5'} />
+      )}
     </button>
   );
 }

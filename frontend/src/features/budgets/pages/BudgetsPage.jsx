@@ -11,6 +11,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { CategoryIcon } from '../../../lib/categoryIconRegistry.jsx';
 
 export default function BudgetsPage() {
   const toast = useToast();
@@ -179,10 +180,10 @@ export default function BudgetsPage() {
             const pct = Math.min(100, b.percentUsed ?? 0);
             const barColor =
               b.status === 'EXCEEDED'
-                ? 'bg-red-600'
+                ? 'bg-rose-500'
                 : b.status === 'WARNING'
                   ? 'bg-amber-500'
-                  : 'bg-green-600';
+                  : 'bg-emerald-500';
             const badgeTone =
               b.status === 'EXCEEDED' ? 'red' : b.status === 'WARNING' ? 'amber' : 'green';
             const badgeText =
@@ -191,14 +192,16 @@ export default function BudgetsPage() {
             return (
               <div key={b.id} className="card space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 dark:text-slate-100 truncate">
-                      {b.icon ? `${b.icon} ` : ''}
-                      {b.name || b.categoryName}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      Danh mục: {b.categoryName} · Ngưỡng CB: {b.alertThreshold}%
-                    </p>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CategoryIcon category={{ name: b.categoryName, icon: b.icon }} size="sm" />
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {b.name || b.categoryName}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">
+                        Danh mục: {b.categoryName} · Ngưỡng CB: {b.alertThreshold}%
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <Badge tone={badgeTone}>{badgeText}</Badge>

@@ -11,6 +11,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { CategoryIcon } from '../../../lib/categoryIconRegistry.jsx';
 
 export default function SavingsPage() {
   const toast = useToast();
@@ -151,14 +152,12 @@ export default function SavingsPage() {
               <div key={g.id} className="card space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-2xl shrink-0">
-                      {g.icon || '🐷'}
-                    </div>
+                    <CategoryIcon category={{ name: 'Tiết kiệm', icon: g.icon }} size="md" />
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-gray-900 dark:text-slate-100 truncate">
+                      <h3 className="font-bold text-slate-900 dark:text-slate-100 truncate">
                         {g.name}
                       </h3>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-400">
                         Bắt đầu: {formatDateShort(g.startDate)}
                         {g.targetDate ? ` · Hạn: ${formatDateShort(g.targetDate)}` : ''}
                       </p>
@@ -172,11 +171,11 @@ export default function SavingsPage() {
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
                     <span>Đã tích lũy: <strong>{formatVND(g.currentAmount)}</strong></span>
-                    <span className="text-gray-500">Mục tiêu: {formatVND(g.targetAmount)}</span>
+                    <span className="text-slate-500">Mục tiêu: {formatVND(g.targetAmount)}</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-gray-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[#E6F4FF] dark:bg-slate-800 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.isCompleted ? 'bg-green-600' : 'bg-primary-600'}`}
+                      className={`h-full rounded-full ${g.isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#0095FF] to-[#10B981]'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

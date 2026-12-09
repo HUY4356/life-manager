@@ -18,6 +18,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { CategoryIcon } from '../../../lib/categoryIconRegistry.jsx';
 
 export default function BillsPage() {
   const toast = useToast();
@@ -220,7 +221,7 @@ export default function BillsPage() {
         </div>
       </header>
 
-      <div className="inline-flex rounded-xl bg-gray-100 dark:bg-slate-800 p-1">
+      <div className="inline-flex rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-sm">
         {[
           ['bills', 'Hóa đơn định kỳ'],
           ['reminders', 'Nhắc nhở đã đặt'],
@@ -229,10 +230,10 @@ export default function BillsPage() {
             key={val}
             type="button"
             onClick={() => setTab(val)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               tab === val
-                ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
-                : 'text-gray-600 dark:text-slate-400'
+                ? 'bg-[#0095FF] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
             {label}
@@ -257,20 +258,23 @@ export default function BillsPage() {
             {bills.map((b) => (
               <div key={b.id} className="card space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-base truncate">{b.name}</h3>
-                    <p className="text-xs text-gray-400">
-                      Đến hạn: <strong>{formatDateShort(b.nextDueDate)}</strong>
-                      {b.category?.name ? ` · ${b.category.name}` : ''}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 mt-1.5">
-                      <Badge tone={b.isActive ? 'green' : 'gray'}>
-                        {b.isActive ? 'Đang hoạt động' : 'Tạm ngưng'}
-                      </Badge>
-                      {b.autoPay && <Badge tone="blue">Tự động trừ tiền</Badge>}
+                  <div className="flex items-start gap-3 min-w-0">
+                    <CategoryIcon category={b.category || { name: b.name || 'Hóa đơn' }} size="sm" />
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 truncate">{b.name}</h3>
+                      <p className="text-xs text-slate-400">
+                        Đến hạn: <strong>{formatDateShort(b.nextDueDate)}</strong>
+                        {b.category?.name ? ` · ${b.category.name}` : ''}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        <Badge tone={b.isActive ? 'green' : 'gray'}>
+                          {b.isActive ? 'Đang hoạt động' : 'Tạm ngưng'}
+                        </Badge>
+                        {b.autoPay && <Badge tone="blue">Tự động trừ tiền</Badge>}
+                      </div>
                     </div>
                   </div>
-                  <p className="font-bold text-lg text-red-600 shrink-0">{formatVND(b.amount)}</p>
+                  <p className="font-bold text-lg text-rose-500 shrink-0">{formatVND(b.amount)}</p>
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-slate-800">

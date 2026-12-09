@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
+  AlignLeft,
   ArrowLeftRight,
   Calendar,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
   Edit2,
   Filter,
+  History,
   Image as ImageIcon,
+  Pencil,
   Plus,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import {
   accountsApi,
@@ -27,10 +35,25 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { CategoryIcon, WalletIcon } from '../../../lib/categoryIconRegistry.jsx';
+import { CategoryPickerModal } from '../components/CategoryPickerModal.jsx';
+
+const FAV_STORAGE_KEY = 'lm-fav-category-ids';
+
+function readStoredFavoriteIds() {
+  try {
+    const raw = localStorage.getItem(FAV_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function TransactionsPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState('tx'); // 'tx' | 'transfer'
   const [filters, setFilters] = useState({
     type: '',
@@ -44,6 +67,11 @@ export default function TransactionsPage() {
   // Modal giao dịch
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
+  const [typeMenuOpen, setTypeMenuOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [freqExpanded, setFreqExpanded] = useState(true);
+  const [extraExpanded, setExtraExpanded] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState(() => readStoredFavoriteIds());
   const [txForm, setTxForm] = useState({
     accountId: '',
     categoryId: '',
@@ -106,6 +134,37 @@ export default function TransactionsPage() {
     enabled: tab === 'transfer',
   });
 
+  // Hỗ trợ mở nhanh từ nút "+ Ghi chép" ở sidebar/mobile FAB (?new=1)
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setSearchParams({}, { replace: true });
+      setEditingTx(null);
+      setExtraExpanded(false);
+      setTypeMenuOpen(false);
+      setTxForm({
+        accountId: activeAccounts[0]?.id ?? accounts[0]?.id ?? '',
+        categoryId: '',
+        type: 'EXPENSE',
+        amount: '',
+        note: '',
+        eventId: '',
+        receiptImageUrl: '',
+        occurredAt: toDateTimeLocalString(),
+      });
+      setTxModalOpen(true);
+    }
+  }, [searchParams, setSearchParams, activeAccounts, accounts]);
+
+  // Nếu ví tải xong sau khi modal đã mở, tự chọn ví đầu tiên khi chưa có
+  useEffect(() => {
+    if (txModalOpen && !editingTx && !txForm.accountId) {
+      const defaultId = activeAccounts[0]?.id ?? accounts[0]?.id ?? '';
+      if (defaultId) {
+        setTxForm((prev) => ({ ...prev, accountId: defaultId }));
+      }
+    }
+  }, [txModalOpen, editingTx, txForm.accountId, activeAccounts, accounts]);
+
   const invalidateFinance = () => {
     queryClient.invalidateQueries({ queryKey: ['transactions'] });
     queryClient.invalidateQueries({ queryKey: ['transfers'] });
@@ -162,8 +221,24 @@ export default function TransactionsPage() {
     onError: (err) => toast.error(err.message),
   });
 
+  const toggleFavorite = (categoryId) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(categoryId)
+        ? prev.filter((id) => id !== categoryId)
+        : [categoryId, ...prev];
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Bỏ qua lỗi quota storage
+      }
+      return next;
+    });
+  };
+
   const openCreateTx = () => {
     setEditingTx(null);
+    setTypeMenuOpen(false);
+    setExtraExpanded(false);
     setTxForm({
       accountId: activeAccounts[0]?.id ?? accounts[0]?.id ?? '',
       categoryId: '',
@@ -179,6 +254,8 @@ export default function TransactionsPage() {
 
   const openEditTx = (tx) => {
     setEditingTx(tx);
+    setTypeMenuOpen(false);
+    setExtraExpanded(Boolean(tx.eventId || tx.receiptImageUrl));
     setTxForm({
       accountId: tx.accountId,
       categoryId: tx.categoryId ?? '',
@@ -217,17 +294,39 @@ export default function TransactionsPage() {
     }
   };
 
-  const filteredCategories = categories.filter((c) => c.type === txForm.type);
+  const filteredCategories = useMemo(
+    () => categories.filter((c) => c.type === txForm.type),
+    [categories, txForm.type],
+  );
+
+  // Sắp xếp Mục hay dùng: ưu tiên danh mục được ghim sao, sau đó lấy tối đa 7 danh mục đầu
+  const quickCategories = useMemo(() => {
+    const favs = filteredCategories.filter((c) => favoriteIds.includes(c.id));
+    const rest = filteredCategories.filter((c) => !favoriteIds.includes(c.id));
+    return [...favs, ...rest].slice(0, 7);
+  }, [filteredCategories, favoriteIds]);
+
+  const selectedCategory = useMemo(
+    () => categories.find((c) => c.id === txForm.categoryId) || null,
+    [categories, txForm.categoryId],
+  );
+
+  const walletChoices = editingTx ? accounts : activeAccounts;
+  const selectedWallet = useMemo(
+    () => walletChoices.find((a) => a.id === txForm.accountId) || null,
+    [walletChoices, txForm.accountId],
+  );
+
   const uniqueEvents = Array.from(new Map(events.map((e) => [e.eventId, e])).values());
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
             Giao dịch & Chuyển khoản
           </h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Ghi thu chi, đính kèm hóa đơn, gắn sự kiện và chuyển tiền giữa các ví
           </p>
         </div>
@@ -244,7 +343,7 @@ export default function TransactionsPage() {
       </header>
 
       {/* Tabs */}
-      <div className="inline-flex rounded-xl bg-gray-100 dark:bg-slate-800 p-1">
+      <div className="inline-flex rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-sm">
         {[
           ['tx', 'Giao dịch Thu / Chi'],
           ['transfer', 'Chuyển tiền giữa các ví'],
@@ -253,10 +352,10 @@ export default function TransactionsPage() {
             key={val}
             type="button"
             onClick={() => setTab(val)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               tab === val
-                ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
-                : 'text-gray-600 dark:text-slate-400'
+                ? 'bg-[#0095FF] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
             {label}
@@ -268,8 +367,8 @@ export default function TransactionsPage() {
       {tab === 'tx' && (
         <>
           <div className="card">
-            <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase mb-3">
-              <Filter className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+              <Filter className="w-3.5 h-3.5 text-[#0095FF]" />
               Bộ lọc
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -322,7 +421,9 @@ export default function TransactionsPage() {
           </div>
 
           {loadingTx ? (
-            <div className="card py-10 text-center text-sm text-gray-500">Đang tải giao dịch...</div>
+            <div className="card py-10 text-center text-sm text-slate-500">
+              Đang tải giao dịch...
+            </div>
           ) : !(txData?.items?.length) ? (
             <div className="card">
               <EmptyState
@@ -334,56 +435,69 @@ export default function TransactionsPage() {
           ) : (
             <div className="card p-0 overflow-hidden">
               {/* Mobile list */}
-              <ul className="divide-y divide-gray-100 dark:divide-slate-800 md:hidden">
-                {txData.items.map((tx) => (
-                  <li key={tx.id} className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-medium text-sm text-gray-900 dark:text-slate-100 truncate">
-                        {tx.category?.icon ? `${tx.category.icon} ` : ''}
-                        {tx.category?.name || 'Chưa phân loại'}
-                      </p>
-                      {tx.note && <p className="text-xs text-gray-500 truncate">{tx.note}</p>}
-                      <div className="flex flex-wrap gap-1.5 text-[11px] text-gray-400">
-                        <span>{tx.account?.name}</span>
-                        <span>· {formatDateTime(tx.occurredAt)}</span>
-                        {tx.event && <Badge tone="purple">📅 {tx.event.title}</Badge>}
-                        {tx.receiptImageUrl && <Badge tone="blue">🧾 Hóa đơn</Badge>}
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
+                {txData.items.map((tx) => {
+                  const isIncome = tx.type === 'INCOME';
+                  return (
+                    <li key={tx.id} className="p-4 flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <CategoryIcon
+                          category={
+                            tx.category || { name: isIncome ? 'Thu nhập' : 'Chi tiêu', type: tx.type }
+                          }
+                          size="sm"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+                            {tx.category?.name || 'Chưa phân loại'}
+                          </p>
+                          {tx.note && <p className="text-xs text-slate-500 truncate">{tx.note}</p>}
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#0095FF]" />
+                              {tx.account?.name}
+                            </span>
+                            <span>· {formatDateTime(tx.occurredAt)}</span>
+                            {tx.event && <Badge tone="purple">📅 {tx.event.title}</Badge>}
+                            {tx.receiptImageUrl && <Badge tone="blue">🧾 Hóa đơn</Badge>}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right shrink-0 space-y-1">
-                      <p
-                        className={`font-bold text-sm ${
-                          tx.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
-                        }`}
-                      >
-                        {tx.type === 'INCOME' ? '+' : '-'}
-                        {formatVND(tx.amount)}
-                      </p>
-                      <div className="flex justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEditTx(tx)}
-                          className="p-1 text-gray-400 hover:text-gray-700"
+                      <div className="text-right shrink-0 space-y-1">
+                        <p
+                          className={`font-bold text-sm ${
+                            isIncome ? 'text-emerald-600' : 'text-rose-500'
+                          }`}
                         >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteTxMut.mutate(tx.id)}
-                          className="p-1 text-gray-400 hover:text-red-600"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          {isIncome ? '+' : '-'}
+                          {formatVND(tx.amount)}
+                        </p>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditTx(tx)}
+                            className="p-1 text-slate-400 hover:text-slate-700"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteTxMut.mutate(tx.id)}
+                            className="p-1 text-slate-400 hover:text-rose-600"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
 
               {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 dark:bg-slate-800/60 text-xs uppercase text-gray-500">
+                  <thead className="bg-[#F3F8FC] dark:bg-slate-800/60 text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3">Thời gian</th>
                       <th className="px-4 py-3">Danh mục & Ghi chú</th>
@@ -393,73 +507,95 @@ export default function TransactionsPage() {
                       <th className="px-4 py-3 text-right">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
-                    {txData.items.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-gray-50/70 dark:hover:bg-slate-800/40">
-                        <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
-                          {formatDateTime(tx.occurredAt)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium">
-                            {tx.category?.icon ? `${tx.category.icon} ` : ''}
-                            {tx.category?.name || 'Chưa phân loại'}
-                          </p>
-                          {tx.note && <p className="text-xs text-gray-400">{tx.note}</p>}
-                        </td>
-                        <td className="px-4 py-3 text-gray-600 dark:text-slate-300">
-                          {tx.account?.name}
-                        </td>
-                        <td className="px-4 py-3 space-x-1">
-                          {tx.event && (
-                            <Badge tone="purple">
-                              <Calendar className="w-3 h-3" /> {tx.event.title}
-                            </Badge>
-                          )}
-                          {tx.receiptImageUrl && (
-                            <a
-                              href={resolveAssetUrl(tx.receiptImageUrl)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-primary-600 hover:underline"
-                            >
-                              <ImageIcon className="w-3.5 h-3.5" /> Ảnh
-                            </a>
-                          )}
-                        </td>
-                        <td
-                          className={`px-4 py-3 text-right font-bold whitespace-nowrap ${
-                            tx.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
-                          }`}
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {txData.items.map((tx) => {
+                      const isIncome = tx.type === 'INCOME';
+                      return (
+                        <tr
+                          key={tx.id}
+                          className="hover:bg-[#F8FCFF] dark:hover:bg-slate-800/40 transition-colors"
                         >
-                          {tx.type === 'INCOME' ? '+' : '-'}
-                          {formatVND(tx.amount)}
-                        </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => openEditTx(tx)}
-                            className="p-1.5 text-gray-400 hover:text-gray-700"
+                          <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                            {formatDateTime(tx.occurredAt)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <CategoryIcon
+                                category={
+                                  tx.category || {
+                                    name: isIncome ? 'Thu nhập' : 'Chi tiêu',
+                                    type: tx.type,
+                                  }
+                                }
+                                size="sm"
+                              />
+                              <div className="min-w-0">
+                                <p className="font-semibold text-slate-800 dark:text-slate-100">
+                                  {tx.category?.name || 'Chưa phân loại'}
+                                </p>
+                                {tx.note && <p className="text-xs text-slate-400 truncate max-w-xs">{tx.note}</p>}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3F8FC] dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+                              <WalletIcon type={tx.account?.type || tx.account?.name} size="xs" />
+                              {tx.account?.name}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 space-x-1">
+                            {tx.event && (
+                              <Badge tone="purple">
+                                <Calendar className="w-3 h-3" /> {tx.event.title}
+                              </Badge>
+                            )}
+                            {tx.receiptImageUrl && (
+                              <a
+                                href={resolveAssetUrl(tx.receiptImageUrl)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-xs text-[#0095FF] hover:underline"
+                              >
+                                <ImageIcon className="w-3.5 h-3.5" /> Ảnh
+                              </a>
+                            )}
+                          </td>
+                          <td
+                            className={`px-4 py-3 text-right font-bold whitespace-nowrap ${
+                              isIncome ? 'text-emerald-600' : 'text-rose-500'
+                            }`}
                           >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteTxMut.mutate(tx.id)}
-                            className="p-1.5 text-gray-400 hover:text-red-600"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                            {isIncome ? '+' : '-'}
+                            {formatVND(tx.amount)}
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => openEditTx(tx)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#0095FF] hover:bg-[#E6F4FF]"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteTxMut.mutate(tx.id)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
 
               {txData.total > txData.limit && (
-                <div className="p-3 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-xs text-gray-500">
+                <div className="p-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
                   <span>
-                    Trang {txData.page} / {Math.ceil(txData.total / txData.limit)} ({txData.total} giao dịch)
+                    Trang {txData.page} / {Math.ceil(txData.total / txData.limit)} ({txData.total}{' '}
+                    giao dịch)
                   </span>
                   <div className="flex gap-2">
                     <Button
@@ -490,7 +626,9 @@ export default function TransactionsPage() {
       {tab === 'transfer' && (
         <div className="card p-0 overflow-hidden">
           {loadingTransfers ? (
-            <div className="py-10 text-center text-sm text-gray-500">Đang tải lịch sử chuyển khoản...</div>
+            <div className="py-10 text-center text-sm text-slate-500">
+              Đang tải lịch sử chuyển khoản...
+            </div>
           ) : !(transferData?.items?.length) ? (
             <EmptyState
               icon={ArrowLeftRight}
@@ -498,25 +636,28 @@ export default function TransactionsPage() {
               action={<Button onClick={openTransfer}>Chuyển tiền ngay</Button>}
             />
           ) : (
-            <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {transferData.items.map((tr) => (
                 <li key={tr.id} className="p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium text-sm">
-                      {tr.source?.name} → {tr.dest?.name}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      {formatDateTime(tr.occurredAt)}
-                      {tr.fee > 0 ? ` · Phí: ${formatVND(tr.fee)}` : ''}
-                      {tr.note ? ` · ${tr.note}` : ''}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <CategoryIcon category={{ name: 'Chuyển tiền' }} size="sm" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">
+                        {tr.source?.name} → {tr.dest?.name}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">
+                        {formatDateTime(tr.occurredAt)}
+                        {tr.fee > 0 ? ` · Phí: ${formatVND(tr.fee)}` : ''}
+                        {tr.note ? ` · ${tr.note}` : ''}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-bold text-primary-600">{formatVND(tr.amount)}</span>
+                    <span className="font-bold text-[#0095FF]">{formatVND(tr.amount)}</span>
                     <button
                       type="button"
                       onClick={() => deleteTransferMut.mutate(tr.id)}
-                      className="p-1 text-gray-400 hover:text-red-600"
+                      className="p-1 text-slate-400 hover:text-rose-600"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -528,11 +669,14 @@ export default function TransactionsPage() {
         </div>
       )}
 
-      {/* Modal Thêm / Sửa Giao dịch */}
+      {/* Modal Thêm / Sửa Giao dịch (Reference Image 1 Layout) */}
       <Modal
         open={txModalOpen}
         onClose={() => setTxModalOpen(false)}
-        title={editingTx ? 'Chỉnh sửa giao dịch' : 'Thêm giao dịch thu / chi'}
+        hideHeader
+        noPadding
+        size="md"
+        panelClassName="bg-[#F3F8FC] dark:bg-slate-950"
       >
         <form
           onSubmit={(e) => {
@@ -548,144 +692,360 @@ export default function TransactionsPage() {
               occurredAt: new Date(txForm.occurredAt).toISOString(),
             });
           }}
-          className="space-y-4"
+          className="flex flex-col max-h-[90vh]"
         >
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              ['EXPENSE', 'Chi tiêu'],
-              ['INCOME', 'Thu nhập'],
-            ].map(([val, label]) => (
+          {/* Sky-Blue Gradient Top Header */}
+          <div className="bg-gradient-to-b from-[#D9F0FF] via-[#E8F6FF] to-[#F3F8FC] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 px-4 pt-3.5 pb-3 flex items-center justify-between relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setTxModalOpen(false)}
+              className="p-2 rounded-xl text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-800"
+              aria-label="Đóng"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="relative">
               <button
-                key={val}
                 type="button"
-                onClick={() => setTxForm((f) => ({ ...f, type: val, categoryId: '' }))}
-                className={`py-2 rounded-lg text-sm font-semibold border transition-colors ${
-                  txForm.type === val
-                    ? val === 'EXPENSE'
-                      ? 'bg-red-50 border-red-300 text-red-700'
-                      : 'bg-green-50 border-green-300 text-green-700'
-                    : 'border-gray-200 text-gray-500'
-                }`}
+                onClick={() => setTypeMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-[#7DD3FC] dark:border-sky-700 text-sm font-bold text-slate-900 dark:text-slate-100 shadow-sm"
               >
-                {label}
+                <span>{txForm.type === 'INCOME' ? 'Thu tiền' : 'Chi tiền'}</span>
+                <ChevronDown className="w-4 h-4 text-[#0095FF]" />
               </button>
-            ))}
+
+              {typeMenuOpen && (
+                <div className="absolute left-1/2 -translate-x-1/2 mt-2 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 z-20">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTxForm((f) => ({ ...f, type: 'EXPENSE', categoryId: '' }));
+                      setTypeMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm font-semibold flex items-center justify-between ${
+                      txForm.type === 'EXPENSE'
+                        ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Chi tiền</span>
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTxForm((f) => ({ ...f, type: 'INCOME', categoryId: '' }));
+                      setTypeMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm font-semibold flex items-center justify-between ${
+                      txForm.type === 'INCOME'
+                        ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>Thu tiền</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  </button>
+                  {!editingTx && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTypeMenuOpen(false);
+                        setTxModalOpen(false);
+                        openTransfer();
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm font-semibold text-[#0095FF] hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800 mt-1 pt-2 flex items-center justify-between"
+                    >
+                      <span>Chuyển tiền</span>
+                      <ArrowLeftRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setTxModalOpen(false)}
+              className="p-2 rounded-xl text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-800"
+              title="Lịch sử giao dịch"
+              aria-label="Lịch sử giao dịch"
+            >
+              <History className="w-5 h-5" />
+            </button>
           </div>
 
-          <Input
-            label="Số tiền (VND) *"
-            type="number"
-            required
-            min={1}
-            containerClassName="mb-0"
-            value={txForm.amount}
-            onChange={(e) => setTxForm((f) => ({ ...f, amount: e.target.value }))}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Select
-              label="Ví tiền *"
-              required
-              containerClassName="mb-0"
-              value={txForm.accountId}
-              onChange={(e) => setTxForm((f) => ({ ...f, accountId: e.target.value }))}
-            >
-              <option value="">-- Chọn ví --</option>
-              {(editingTx ? accounts : activeAccounts).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({formatVND(a.balance, a.currency)})
-                </option>
-              ))}
-            </Select>
-
-            <Select
-              label="Danh mục"
-              containerClassName="mb-0"
-              value={txForm.categoryId}
-              onChange={(e) => setTxForm((f) => ({ ...f, categoryId: e.target.value }))}
-            >
-              <option value="">-- Chưa phân loại --</option>
-              {filteredCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.icon ? `${c.icon} ` : ''}
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Thời gian"
-              type="datetime-local"
-              required
-              containerClassName="mb-0"
-              value={txForm.occurredAt}
-              onChange={(e) => setTxForm((f) => ({ ...f, occurredAt: e.target.value }))}
-            />
-
-            <Select
-              label="Gắn vào sự kiện (tuỳ chọn)"
-              containerClassName="mb-0"
-              value={txForm.eventId}
-              onChange={(e) => setTxForm((f) => ({ ...f, eventId: e.target.value }))}
-            >
-              <option value="">-- Không gắn sự kiện --</option>
-              {uniqueEvents.map((ev) => (
-                <option key={ev.eventId} value={ev.eventId}>
-                  {ev.title}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <Input
-            label="Ghi chú"
-            containerClassName="mb-0"
-            value={txForm.note}
-            onChange={(e) => setTxForm((f) => ({ ...f, note: e.target.value }))}
-            placeholder="Ví dụ: Ăn trưa cùng team..."
-          />
-
-          <div className="space-y-2">
-            <label className="label-text mb-0">Ảnh hóa đơn đính kèm (tuỳ chọn)</label>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="btn-secondary text-xs py-1.5 px-3 cursor-pointer">
-                <Upload className="w-3.5 h-3.5" />
-                {uploadingReceipt ? 'Đang tải...' : 'Chọn ảnh'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleReceiptUpload(file);
-                  }}
-                />
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
+            {/* Amount Card */}
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-4 text-center shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+              <label htmlFor="tx-amount-input" className="block text-xs font-medium text-slate-400 mb-1">
+                Số tiền
               </label>
-              {txForm.receiptImageUrl && (
-                <a
-                  href={resolveAssetUrl(txForm.receiptImageUrl)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-primary-600 underline"
+              <div className="flex items-baseline justify-center gap-1.5">
+                <input
+                  id="tx-amount-input"
+                  type="number"
+                  required
+                  min={1}
+                  placeholder="0"
+                  value={txForm.amount}
+                  onChange={(e) => setTxForm((f) => ({ ...f, amount: e.target.value }))}
+                  className={`w-48 sm:w-56 text-center text-3xl sm:text-4xl font-extrabold bg-transparent border-0 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
+                    txForm.type === 'INCOME'
+                      ? 'text-emerald-500 placeholder-emerald-300'
+                      : 'text-rose-500 placeholder-rose-400'
+                  }`}
+                />
+                <span
+                  className={`text-2xl font-bold ${
+                    txForm.type === 'INCOME' ? 'text-emerald-500' : 'text-rose-500'
+                  }`}
                 >
-                  Xem ảnh hóa đơn
-                </a>
+                  đ
+                </span>
+              </div>
+              {Number(txForm.amount) > 0 && (
+                <p className="text-[11px] font-medium text-slate-400 mt-1">
+                  {formatVND(Number(txForm.amount))}
+                </p>
+              )}
+            </div>
+
+            {/* Category Selector + Frequently Used 4-col Grid Card */}
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+              <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="flex items-center gap-3 min-w-0 text-left flex-1"
+                >
+                  {selectedCategory ? (
+                    <>
+                      <CategoryIcon category={selectedCategory} size="sm" />
+                      <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+                        {selectedCategory.name}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                        <Plus className="w-5 h-5" />
+                      </span>
+                      <span className="text-sm font-medium text-slate-400 truncate">
+                        Chọn hạng mục
+                      </span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="inline-flex items-center gap-0.5 text-sm font-semibold text-[#0095FF] hover:text-[#0284C7] shrink-0"
+                >
+                  <span>Tất cả</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="px-4 pt-3 pb-3.5">
+                <button
+                  type="button"
+                  onClick={() => setFreqExpanded((prev) => !prev)}
+                  className="flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-slate-600 mb-2.5"
+                >
+                  <span>Mục hay dùng</span>
+                  {freqExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+
+                {freqExpanded && (
+                  <div className="grid grid-cols-4 gap-2">
+                    {quickCategories.map((cat) => {
+                      const active = txForm.categoryId === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() =>
+                            setTxForm((f) => ({
+                              ...f,
+                              categoryId: f.categoryId === cat.id ? '' : cat.id,
+                            }))
+                          }
+                          className={`flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all text-center ${
+                            active
+                              ? 'bg-[#E6F4FF] ring-2 ring-[#0095FF] dark:bg-sky-950/60'
+                              : 'hover:bg-[#F8FCFF] dark:hover:bg-slate-800/70'
+                          }`}
+                        >
+                          <CategoryIcon
+                            category={cat}
+                            size="md"
+                            favorite={favoriteIds.includes(cat.id)}
+                          />
+                          <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200 line-clamp-1">
+                            {cat.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <Link
+                      to="/danh-muc"
+                      onClick={() => setTxModalOpen(false)}
+                      className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-[#E6F4FF]/60 dark:hover:bg-slate-800/70 transition-colors text-center"
+                    >
+                      <span className="w-11 h-11 rounded-2xl bg-[#E6F4FF] dark:bg-sky-950/60 text-[#0095FF] flex items-center justify-center">
+                        <Pencil className="w-5 h-5" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#0095FF]">Chỉnh sửa</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Clean Icon-Prefixed Wallet / Date / Note Card */}
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+              {/* Wallet row */}
+              <div className="px-4 py-3 flex items-center gap-3">
+                <WalletIcon
+                  type={selectedWallet?.type || selectedWallet?.name}
+                  size="sm"
+                />
+                <select
+                  required
+                  value={txForm.accountId}
+                  onChange={(e) => setTxForm((f) => ({ ...f, accountId: e.target.value }))}
+                  className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
+                >
+                  <option value="">-- Chọn ví tiền --</option>
+                  {walletChoices.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({formatVND(a.balance, a.currency)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Date row */}
+              <div className="px-4 py-3 flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0">
+                  <Calendar className="w-4 h-4" />
+                </span>
+                <input
+                  type="datetime-local"
+                  required
+                  value={txForm.occurredAt}
+                  onChange={(e) => setTxForm((f) => ({ ...f, occurredAt: e.target.value }))}
+                  className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none"
+                />
+              </div>
+
+              {/* Note row */}
+              <div className="px-4 py-3 flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0">
+                  <AlignLeft className="w-4 h-4" />
+                </span>
+                <input
+                  type="text"
+                  value={txForm.note}
+                  onChange={(e) => setTxForm((f) => ({ ...f, note: e.target.value }))}
+                  placeholder="Diễn giải"
+                  className="flex-1 min-w-0 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Expandable Extra Details Card (Event + Receipt) */}
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+              <button
+                type="button"
+                onClick={() => setExtraExpanded((prev) => !prev)}
+                className="w-full py-3 px-4 text-center text-sm font-semibold text-[#0095FF] hover:bg-[#F8FCFF] dark:hover:bg-slate-800/50 transition-colors"
+              >
+                {extraExpanded ? 'Ẩn chi tiết' : 'Thêm chi tiết'}
+              </button>
+
+              {extraExpanded && (
+                <div className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                  <Select
+                    label="Gắn vào sự kiện (tuỳ chọn)"
+                    containerClassName="mb-0"
+                    value={txForm.eventId}
+                    onChange={(e) => setTxForm((f) => ({ ...f, eventId: e.target.value }))}
+                  >
+                    <option value="">-- Không gắn sự kiện --</option>
+                    {uniqueEvents.map((ev) => (
+                      <option key={ev.eventId} value={ev.eventId}>
+                        {ev.title}
+                      </option>
+                    ))}
+                  </Select>
+
+                  <div className="space-y-1.5">
+                    <label className="label-text mb-0">Ảnh hóa đơn đính kèm (tuỳ chọn)</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="btn-secondary text-xs py-1.5 px-3 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploadingReceipt ? 'Đang tải...' : 'Chọn ảnh'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleReceiptUpload(file);
+                          }}
+                        />
+                      </label>
+                      {txForm.receiptImageUrl && (
+                        <a
+                          href={resolveAssetUrl(txForm.receiptImageUrl)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-medium text-[#0095FF] underline"
+                        >
+                          Xem ảnh hóa đơn
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setTxModalOpen(false)}>
-              Hủy
-            </Button>
-            <Button type="submit" disabled={saveTxMut.isPending}>
-              {saveTxMut.isPending ? 'Đang lưu...' : 'Lưu giao dịch'}
-            </Button>
+          {/* Bottom Full-Width Primary CTA */}
+          <div className="p-4 pt-2 bg-[#F3F8FC] dark:bg-slate-950 border-t border-slate-200/60 dark:border-slate-800 shrink-0 pb-safe">
+            <button
+              type="submit"
+              disabled={saveTxMut.isPending}
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] hover:brightness-105 text-white font-bold text-base shadow-lg shadow-[#0095FF]/30 disabled:opacity-50 transition-all cursor-pointer"
+            >
+              {saveTxMut.isPending ? 'Đang lưu...' : 'Lưu lại'}
+            </button>
           </div>
         </form>
       </Modal>
+
+      {/* Nested Categorized Category Picker Modal */}
+      <CategoryPickerModal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        type={txForm.type}
+        onChangeType={(newType) => setTxForm((f) => ({ ...f, type: newType, categoryId: '' }))}
+        categories={categories}
+        selectedId={txForm.categoryId}
+        favoriteIds={favoriteIds}
+        onToggleFavorite={toggleFavorite}
+        onSelect={(cat) => setTxForm((f) => ({ ...f, categoryId: cat.id }))}
+      />
 
       {/* Modal Chuyển tiền giữa các ví */}
       <Modal

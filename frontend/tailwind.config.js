@@ -9,16 +9,23 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+          50: '#E6F4FF',
+          100: '#CCE9FF',
+          200: '#99D5FF',
+          400: '#38BDF8',
+          500: '#0EA5E9',
+          600: '#0095FF',
+          700: '#0284C7',
         },
-        secondary: '#64748b',
-        success: '#16a34a',
-        warning: '#ca8a04',
-        danger: '#dc2626',
+        ice: {
+          50: '#F8FCFF',
+          100: '#F3F8FC',
+          200: '#E6F4FF',
+        },
+        secondary: '#64748B',
+        success: '#10B981',
+        warning: '#F59E0B',
+        danger: '#F43F5E',
       },
       fontFamily: {
         sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],

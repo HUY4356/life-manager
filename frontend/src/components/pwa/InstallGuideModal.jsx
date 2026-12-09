@@ -5,9 +5,9 @@ import { Button } from '../ui/Button.jsx';
 import { usePWAInstall } from '../../hooks/usePWAInstall.js';
 
 const TABS = [
-  { id: 'android', label: 'Android (Chrome)', icon: Smartphone },
-  { id: 'ios', label: 'iOS (Safari)', icon: Apple },
-  { id: 'desktop', label: 'Máy tính (Chrome / Edge)', icon: Monitor },
+  { id: 'android', label: 'Android', icon: Smartphone },
+  { id: 'ios', label: 'iOS', icon: Apple },
+  { id: 'desktop', label: 'Máy tính', icon: Monitor },
 ];
 
 const GUIDES = {
