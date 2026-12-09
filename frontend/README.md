@@ -53,6 +53,13 @@ Frontend hoạt động theo mô hình offline-first tối thiểu:
   `GET /sync/pull` theo cursor. Nếu có thay đổi, React Query refetch dữ liệu mới.
 - **App shell:** service worker cache HTML/JS/CSS/icon để mở ứng dụng khi offline. Service
   worker **không** cache dữ liệu API; dữ liệu API do IndexedDB quản lý theo người dùng.
+- **React Query:** đặt `networkMode: 'always'` cho cả query và mutation. Mặc định `'online'`
+  khiến React Query tạm dừng query khi `navigator.onLine === false`, làm trang tải lại lúc mất
+  mạng bị kẹt ở trạng thái loading dù dữ liệu đã có trong IndexedDB (và mutation không được
+  đưa vào outbox).
+- **IndexedDB:** cache phản hồi GET nằm ở DB riêng `life-manager-api-cache` (store `responses`),
+  tách khỏi DB `life-manager` (outbox/cursor). `idb-keyval` không tạo thêm object store trong
+  một DB đã tồn tại, nên gộp chung sẽ khiến cache API không bao giờ được ghi.
 
 Thanh trạng thái phía trên nội dung hiển thị khi đang offline, còn thao tác chờ, đang đồng
 bộ hoặc có thao tác bị server từ chối.

@@ -13,7 +13,12 @@ import { clear, createStore, get, set, update, del } from 'idb-keyval';
  * để tránh phụ thuộc vòng.
  */
 const store = createStore('life-manager', 'offline');
-const responseStore = createStore('life-manager', 'responses');
+// idb-keyval mở DB bằng `indexedDB.open(name)` không tăng version, nên khi DB đã
+// tồn tại nó KHÔNG tạo thêm object store thứ hai. Trước đây `responses` dùng chung
+// DB 'life-manager' với `offline` nên store không bao giờ được tạo và mọi lần đọc
+// cache API đều thất bại âm thầm. Dùng DB riêng cho cache phản hồi để đảm bảo store
+// luôn tồn tại.
+const responseStore = createStore('life-manager-api-cache', 'responses');
 
 const OUTBOX_KEY = 'outbox';
 const CONFLICTS_KEY = 'conflicts';

@@ -18,9 +18,16 @@ export function Providers({ children }) {
       new QueryClient({
         defaultOptions: {
           queries: {
+            
+            networkMode: 'always',
             staleTime: 1000 * 60 * 1,
             gcTime: 1000 * 60 * 10,
             refetchOnWindowFocus: false,
+          },
+          mutations: {
+            // Thao tác ghi khi offline cần chạy mutationFn để client.js đưa vào
+            
+            networkMode: 'always',
           },
         },
       }),
