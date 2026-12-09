@@ -82,6 +82,21 @@ offline, thao tác sẽ tự đồng bộ.
   outbox/cache sau khi bạn xác nhận.
 - Dữ liệu offline nằm trong IndexedDB của trình duyệt; xóa dữ liệu trang sẽ xóa luôn cache.
 
+## Cài đặt ứng dụng (PWA)
+
+- `vite-plugin-pwa` sinh `sw.js` và `manifest.webmanifest` ở bản build, tự chèn script đăng ký
+  với `registerType: 'autoUpdate'`. Không còn service worker viết tay trong `public/`.
+- Icon cài đặt nằm ở `public/icons/` (192, 512, maskable) và `public/apple-touch-icon.png`.
+- Workbox cache app shell (`js`, `css`, `html`, ảnh, icon) nhưng đặt **NetworkOnly** cho toàn bộ
+  `/api/*`, `/sync/*` và request khác origin — service worker không cache hay giả lập API, nhờ đó
+  không làm sai lệch cơ chế đồng bộ offline bằng IndexedDB của ứng dụng.
+- Giao diện cài đặt: nút **“Tải về thiết bị”** ở trang đăng nhập, footer và màn hình Cài đặt;
+  modal hướng dẫn 3 tab (Android / iOS / Máy tính) tự chọn tab theo thiết bị; banner gợi ý riêng
+  cho iOS Safari (ẩn 3 ngày sau khi đóng).
+- Trình duyệt chỉ cho cài PWA khi chạy **HTTPS** hoặc `localhost`. Kiểm tra bằng
+  `npm run build` + `npm run preview`, mở `http://localhost:4173` bằng Chrome/Edge (hoặc Safari
+  trên iPhone) và dùng nút cài đặt.
+
 ## Kiểm tra chất lượng
 
 Repo chưa cấu hình ESLint; CI kiểm tra bằng `npm run build`. Khi thêm ESLint, hãy cài dependency

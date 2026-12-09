@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../../api/client.js';
 import { formatVND, formatSignedVND, formatDateShort } from '../../../lib/format.js';
+import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
 
 export default function DashboardPage() {
   const { data, isLoading, error, refetch } = useQuery({
@@ -61,6 +62,12 @@ export default function DashboardPage() {
             <BarChart3 className="w-4 h-4" />
             Báo cáo
           </Link>
+          <InstallAppButton
+            variant="secondary"
+            label="Tải ứng dụng"
+            showHelp={false}
+            buttonClassName="text-xs sm:text-sm"
+          />
         </div>
       </header>
 

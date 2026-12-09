@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authApi, setSession } from '../../../api/auth.js';
 import { Input } from '../../../components/ui/Input.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
 
 const schema = z.object({
   identifier: z.string().trim().min(1, 'Vui lòng nhập email hoặc tên đăng nhập'),
@@ -79,6 +80,20 @@ export default function LoginPage() {
           Đăng ký ngay
         </Link>
       </p>
+
+      <div className="rounded-xl border border-primary-100 bg-primary-50/60 p-3 dark:border-primary-700/30 dark:bg-primary-700/10">
+        <p className="text-center text-xs font-semibold text-primary-700 dark:text-blue-200">
+          Dùng Life Manager như ứng dụng
+        </p>
+        <p className="mt-0.5 text-center text-[11px] text-primary-700/80 dark:text-blue-200/70">
+          Mở nhanh từ màn hình chính và vẫn dùng được khi mất mạng.
+        </p>
+        <InstallAppButton
+          align="center"
+          className="mt-2"
+          buttonClassName="w-full justify-center text-sm"
+        />
+      </div>
     </form>
   );
 }

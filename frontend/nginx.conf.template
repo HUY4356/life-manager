@@ -32,6 +32,21 @@ server {
         try_files $uri =404;
     }
 
+    # Các tệp điều hướng PWA không được cache để bản cập nhật được nhận ngay.
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    location = /registerSW.js {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location = /manifest.webmanifest {
+        add_header Cache-Control "no-cache";
+        types { } default_type application/manifest+json;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }

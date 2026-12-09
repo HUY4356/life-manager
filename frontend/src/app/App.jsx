@@ -29,6 +29,8 @@ import { getSyncState, syncNow } from '../api/sync.js';
 import { useIsDesktop } from '../hooks/useMediaQuery.jsx';
 import { ThemeToggle } from '../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
+import { InstallAppButton } from '../components/pwa/InstallAppButton.jsx';
+import { IOSInstallBanner } from '../components/pwa/IOSInstallBanner.jsx';
 
 const NAV_GROUPS = [
   {
@@ -262,6 +264,17 @@ export default function App() {
         <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8">
           <OfflineBanner />
           <Outlet />
+          <footer className="mt-10 pt-4 border-t border-gray-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+            <span>© {new Date().getFullYear()} Life Manager</span>
+            <InstallAppButton
+              variant="ghost"
+              label="Tải ứng dụng về thiết bị"
+              showHelp={false}
+              forceGuide
+              align="center"
+              buttonClassName="text-xs"
+            />
+          </footer>
         </main>
       </div>
 
@@ -387,6 +400,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <IOSInstallBanner />
     </div>
   );
 }

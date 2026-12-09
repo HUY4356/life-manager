@@ -3,7 +3,12 @@ import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { Providers } from './app/providers.jsx';
 import { router } from './app/router.jsx';
+import { initPWAInstall } from './hooks/usePWAInstall.js';
 import './styles/index.css';
+
+// Bắt sự kiện beforeinstallprompt ngay từ đầu, trước khi các trang lazy được tải,
+// để nút "Tải về thiết bị" không bỏ lỡ thời điểm trình duyệt cho phép cài.
+initPWAInstall();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -13,12 +18,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>,
 );
 
-// Đăng ký service worker ở bản build để mở app và xem dữ liệu đã cache khi offline.
-// Không đăng ký ở dev để tránh cache làm nhiễu quá trình phát triển.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Đăng ký thất bại (trình duyệt cũ / chế độ riêng tư) không được chặn app.
-    });
-  });
-}
+// Service worker (/sw.js) do vite-plugin-pwa sinh ra và tự chèn script đăng ký
+// trong bản build (registerType: 'autoUpdate'). Không cần đăng ký thủ công ở đây.

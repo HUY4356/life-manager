@@ -25,6 +25,8 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { ThemeToggle } from '../../../components/ui/ThemeToggle.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
+import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
+import { usePWAInstall } from '../../../hooks/usePWAInstall.js';
 
 const TABS = [
   { id: 'profile', label: 'Hồ sơ', icon: UserIcon },
@@ -38,6 +40,7 @@ export default function SettingsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
+  const { isStandalone } = usePWAInstall();
   const [tab, setTab] = useState('profile');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePass, setDeletePass] = useState('');
@@ -530,6 +533,30 @@ export default function SettingsPage() {
               <li className="py-6 text-center text-sm text-gray-400">Chưa có nhật ký hoạt động.</li>
             )}
           </ul>
+        </div>
+      )}
+
+      {/* Tải ứng dụng về thiết bị */}
+      {!isStandalone && (
+        <div className="card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-blue-300 flex items-center justify-center shrink-0">
+              <MonitorSmartphone className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-base">Tải ứng dụng về thiết bị</h3>
+              <p className="text-sm text-gray-500 dark:text-slate-400">
+                Cài Life Manager như ứng dụng trên Android, iPhone/iPad hoặc máy tính để mở
+                nhanh và vẫn dùng được khi mất mạng.
+              </p>
+            </div>
+          </div>
+          <InstallAppButton
+            forceGuide
+            showHelp={false}
+            label="Tải ứng dụng về thiết bị"
+            buttonClassName="shrink-0 whitespace-nowrap"
+          />
         </div>
       )}
 
