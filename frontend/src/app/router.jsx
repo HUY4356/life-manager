@@ -112,7 +112,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/login',
-    element: <AuthLayout>{withSuspense(<LoginPage />)}</AuthLayout>,
+    element: <AuthLayout bare>{withSuspense(<LoginPage />)}</AuthLayout>,
   },
   {
     path: '/register',

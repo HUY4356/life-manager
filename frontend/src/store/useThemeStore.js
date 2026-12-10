@@ -31,10 +31,12 @@ let currentResolved = computeResolved(currentTheme);
 function applyDom(resolved) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.toggle('dark', resolved === 'dark');
+  const isDark = resolved === 'dark';
+  root.classList.toggle('dark', isDark);
+  root.setAttribute('data-theme', isDark ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#0f172a' : '#2563eb');
+    meta.setAttribute('content', isDark ? '#0f172a' : '#0095FF');
   }
 }
 

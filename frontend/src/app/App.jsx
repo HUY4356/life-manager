@@ -7,8 +7,6 @@ import {
   BarChart3,
   Bell,
   Calendar,
-  ChevronsLeft,
-  ChevronsRight,
   FolderTree,
   Home,
   LayoutGrid,
@@ -33,6 +31,7 @@ import { getSyncState, syncNow } from '../api/sync.js';
 import { useIsDesktop } from '../hooks/useMediaQuery.jsx';
 import { ThemeToggle } from '../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
+import { CollapsibleSidebar } from '../components/layout/CollapsibleSidebar.jsx';
 
 const SIDEBAR_STORAGE_KEY = 'lm-sidebar-collapsed';
 
@@ -178,188 +177,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F3F8FC] dark:bg-slate-950 flex flex-col md:flex-row">
-      {/* Desktop Sidebar (>= 768px) */}
+      {/* Desktop Sidebar (>= 768px) — Lucian UX/UI #417 */}
       {isDesktop && (
-        <aside
-          className={`fixed left-0 top-0 bottom-0 ${
-            sidebarCollapsed ? 'w-20' : 'w-64'
-          } transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 z-40 flex flex-col shadow-[2px_0_16px_-6px_rgba(14,165,233,0.08)] dark:shadow-none`}
-        >
-          <div
-            className={`px-3 py-4 border-b border-slate-100 dark:border-slate-800 flex shrink-0 ${
-              sidebarCollapsed ? 'flex-col items-center gap-2' : 'items-center justify-between gap-2'
-            }`}
-          >
-            <Link
-              to="/"
-              className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}
-              title={sidebarCollapsed ? 'Life Manager' : undefined}
-            >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0095FF] to-[#0EA5E9] flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-[#0095FF]/25 shrink-0">
-                LM
-              </div>
-              {!sidebarCollapsed && (
-                <div className="min-w-0">
-                  <p className="font-bold text-base text-slate-900 dark:text-slate-100 leading-tight truncate">
-                    Life Manager
-                  </p>
-                  <p className="text-[11px] text-slate-400 truncate">Tài chính & Thời biểu</p>
-                </div>
-              )}
-            </Link>
-
-            <div className={`flex items-center ${sidebarCollapsed ? 'gap-1' : 'gap-1 shrink-0'}`}>
-              {!sidebarCollapsed && <ThemeToggle />}
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-                title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-                className="p-2 rounded-xl text-slate-500 hover:text-[#0095FF] hover:bg-[#E6F4FF]/70 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-              >
-                {sidebarCollapsed ? (
-                  <ChevronsRight className="w-4 h-4" />
-                ) : (
-                  <ChevronsLeft className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className={`px-3 pt-3 shrink-0 ${sidebarCollapsed ? 'flex justify-center' : ''}`}>
-            <Link
-              to="/giao-dich?new=1"
-              title="Ghi chép thu chi"
-              className={
-                sidebarCollapsed
-                  ? 'w-11 h-11 rounded-xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] text-white flex items-center justify-center shadow-md shadow-[#0095FF]/25 hover:brightness-105 active:scale-95 transition-all'
-                  : 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] text-white text-sm font-semibold shadow-md shadow-[#0095FF]/25 hover:brightness-105 active:scale-[0.99] transition-all'
-              }
-            >
-              <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
-              {!sidebarCollapsed && <span className="truncate">Ghi chép thu chi</span>}
-            </Link>
-          </div>
-
-          <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-            {groups.map((group) => (
-              <div key={group.label}>
-                {!sidebarCollapsed && (
-                  <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
-                    {group.label}
-                  </p>
-                )}
-                <div className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        title={sidebarCollapsed ? item.label : undefined}
-                        className={({ isActive }) =>
-                          `relative text-sm rounded-xl flex items-center transition-colors ${
-                            sidebarCollapsed
-                              ? 'justify-center px-2 py-2.5'
-                              : 'justify-between gap-2 px-3 py-2'
-                          } ${
-                            isActive
-                              ? 'bg-[#E6F4FF] text-[#0095FF] font-semibold dark:bg-sky-900/30 dark:text-sky-300'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
-                          }`
-                        }
-                      >
-                        <span
-                          className={`flex items-center min-w-0 ${
-                            sidebarCollapsed ? 'justify-center' : 'gap-2.5'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 shrink-0" />
-                          {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                        </span>
-                        {item.badgeKey === 'unread' && unreadCount > 0 && (
-                          <span
-                            className={
-                              sidebarCollapsed
-                                ? 'absolute top-1.5 right-2 w-2 h-2 rounded-full bg-rose-500'
-                                : 'rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white'
-                            }
-                          >
-                            {!sidebarCollapsed ? (unreadCount > 99 ? '99+' : unreadCount) : null}
-                          </span>
-                        )}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2 shrink-0">
-            {sidebarCollapsed ? (
-              <div className="flex flex-col items-center gap-2">
-                <ThemeToggle />
-                <Link
-                  to="/cai-dat"
-                  title={user?.name || 'Hồ sơ & Cài đặt'}
-                  className="p-1 rounded-xl hover:bg-[#F3F8FC] dark:hover:bg-slate-800 transition-colors"
-                >
-                  {avatarSrc ? (
-                    <img
-                      src={avatarSrc}
-                      alt="Avatar"
-                      className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#E6F4FF] text-[#0095FF] flex items-center justify-center text-xs font-bold">
-                      {userInitial}
-                    </div>
-                  )}
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Đăng xuất"
-                  aria-label="Đăng xuất"
-                  className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <>
-                <Link
-                  to="/cai-dat"
-                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#F3F8FC] dark:hover:bg-slate-800 transition-colors"
-                >
-                  {avatarSrc ? (
-                    <img
-                      src={avatarSrc}
-                      alt="Avatar"
-                      className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#E6F4FF] text-[#0095FF] flex items-center justify-center text-xs font-bold">
-                      {userInitial}
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {user?.name || 'Người dùng'}
-                    </p>
-                    <p className="text-xs text-slate-400 truncate">{user?.email}</p>
-                  </div>
-                </Link>
-                <button onClick={handleLogout} className="w-full btn-secondary text-xs py-1.5">
-                  <LogOut className="w-3.5 h-3.5" />
-                  Đăng xuất
-                </button>
-              </>
-            )}
-          </div>
-        </aside>
+        <CollapsibleSidebar
+          groups={groups}
+          isRail={sidebarCollapsed}
+          onToggleRail={toggleSidebar}
+          unreadCount={unreadCount}
+          user={user}
+          avatarSrc={avatarSrc}
+          userInitial={userInitial}
+          onLogout={handleLogout}
+        />
       )}
 
       {/* Mobile Compact Back-Navigation Header (< 768px, only on non-dashboard sub-pages) */}
@@ -406,8 +235,8 @@ export default function App() {
 
       {/* Main Content (100% full-width fluid on desktop, full-bleed hero on mobile dashboard) */}
       <div
-        className={`flex-1 min-w-0 relative transition-all duration-300 ${
-          isDesktop ? (sidebarCollapsed ? 'md:pl-20' : 'md:pl-64') : ''
+        className={`flex-1 min-w-0 relative transition-[padding] duration-500 ease-out ${
+          isDesktop ? (sidebarCollapsed ? 'md:pl-[82px]' : 'md:pl-[242px]') : ''
         }`}
       >
         {!isMobileDashboard && (
