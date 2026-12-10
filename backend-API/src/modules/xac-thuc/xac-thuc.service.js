@@ -38,6 +38,7 @@ export const publicUser = (user) => ({
   name:        user.name,
   phone:       user.phone,
   avatarUrl:   user.avatarUrl,
+  coverImageUrl: user.coverImageUrl,
   birthDate:   user.birthDate,
   role:        user.role,
   isLocked:    user.isLocked,
@@ -300,7 +301,7 @@ export async function getUser(userId) {
   return prisma.user.findUnique({ where: { id: userId } });
 }
 
-/** Cập nhật thông tin hồ sơ (name, phone, username, avatarUrl, birthDate). */
+/** Cập nhật thông tin hồ sơ (name, phone, username, avatarUrl, coverImageUrl, birthDate). */
 export async function updateProfile(userId, input, ipAddress = null) {
   if (input.username) {
     const taken = await prisma.user.findFirst({
@@ -316,6 +317,7 @@ export async function updateProfile(userId, input, ipAddress = null) {
       ...(input.phone     !== undefined && { phone:     input.phone }),
       ...(input.username  !== undefined && { username:  input.username }),
       ...(input.avatarUrl !== undefined && { avatarUrl: input.avatarUrl }),
+      ...(input.coverImageUrl !== undefined && { coverImageUrl: input.coverImageUrl }),
       ...(input.birthDate !== undefined && { birthDate: input.birthDate }),
     },
   });
