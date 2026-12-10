@@ -523,7 +523,6 @@ export default function SettingsPage() {
             {(activityData?.items ?? []).map((log) => (
               <li key={log.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <div>
-                  <Badge tone="blue" className="mr-2">{log.action}</Badge>
                   <span className="text-gray-700 dark:text-slate-300">{log.detail || log.targetModel}</span>
                 </div>
                 <span className="text-xs text-gray-400">{formatDateTime(log.createdAt)}</span>
@@ -536,9 +535,9 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* Tải ứng dụng về thiết bị */}
-      {!isStandalone && (
-        <div className="card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Tải ứng dụng về thiết bị (chỉ hiển thị trên desktop, ẩn trên điện thoại & tab Nhật ký) */}
+      {!isStandalone && tab !== 'activity' && (
+        <div className="hidden md:flex card flex-row items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-blue-300 flex items-center justify-center shrink-0">
               <MonitorSmartphone className="w-5 h-5" />

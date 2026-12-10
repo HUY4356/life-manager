@@ -629,7 +629,6 @@ export default function AdminPage() {
               {(auditLogsData?.items ?? []).map((l) => (
                 <li key={l.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <div>
-                    <Badge tone="blue" className="mr-2">{l.action}</Badge>
                     <span className="font-medium">{l.user?.email || 'Hệ thống'}: </span>
                     <span className="text-gray-600 dark:text-slate-300">{l.detail}</span>
                   </div>
@@ -677,7 +676,6 @@ export default function AdminPage() {
           {!loadingUserLogs && (userLogsData?.items ?? []).map((l) => (
             <li key={l.id} className="py-2 flex justify-between gap-2">
               <div>
-                <Badge tone="blue" className="mr-2">{l.action}</Badge>
                 <span>{l.detail}</span>
               </div>
               <span className="text-xs text-gray-400 shrink-0">{formatDateTime(l.createdAt)}</span>

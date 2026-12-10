@@ -33,7 +33,6 @@ import { getSyncState, syncNow } from '../api/sync.js';
 import { useIsDesktop } from '../hooks/useMediaQuery.jsx';
 import { ThemeToggle } from '../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
-import { IOSInstallBanner } from '../components/pwa/IOSInstallBanner.jsx';
 
 const SIDEBAR_STORAGE_KEY = 'lm-sidebar-collapsed';
 
@@ -587,8 +586,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      <IOSInstallBanner />
     </div>
   );
 }

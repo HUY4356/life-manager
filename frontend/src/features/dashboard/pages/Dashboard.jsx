@@ -241,12 +241,6 @@ export default function DashboardPage() {
             <BarChart3 className="w-3.5 h-3.5" />
             Báo cáo
           </Link>
-          <InstallAppButton
-            variant="secondary"
-            label="Tải ứng dụng"
-            showHelp={false}
-            buttonClassName="text-xs shrink-0 whitespace-nowrap"
-          />
         </div>
 
         {/* Main Analytics Bento Grid */}

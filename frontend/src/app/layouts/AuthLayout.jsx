@@ -1,7 +1,5 @@
 import { Outlet } from 'react-router-dom';
 import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
-import { InstallAppButton } from '../../components/pwa/InstallAppButton.jsx';
-import { IOSInstallBanner } from '../../components/pwa/IOSInstallBanner.jsx';
 
 export default function AuthLayout({ children }) {
   return (
@@ -21,20 +19,7 @@ export default function AuthLayout({ children }) {
           </div>
           {children ?? <Outlet />}
         </div>
-
-        <footer className="mt-4 text-center">
-          <InstallAppButton
-            variant="ghost"
-            label="Tải ứng dụng về thiết bị"
-            showHelp={false}
-            forceGuide
-            align="center"
-            buttonClassName="text-xs"
-          />
-        </footer>
       </div>
-
-      <IOSInstallBanner />
     </div>
   );
 }
