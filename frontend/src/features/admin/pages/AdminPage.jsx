@@ -13,10 +13,12 @@ import {
   Smile,
   Trash2,
   Unlock,
+  UserCog,
   Users,
 } from 'lucide-react';
 import { adminApi } from '../../../api/lifeApi.js';
 import { useQueryClient } from '../../../app/providers.jsx';
+import { getCurrentUserId } from '../../../store/useAuthStore.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
@@ -35,6 +37,7 @@ const TABS = [
 export default function AdminPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
+  const currentUserId = getCurrentUserId();
   const [tab, setTab] = useState('users');
   const [search, setSearch] = useState('');
   const [userLogsTarget, setUserLogsTarget] = useState(null);
@@ -54,13 +57,13 @@ export default function AdminPage() {
     enabled: tab === 'users',
   });
 
-  const { data: userLogsData } = useQuery({
+  const { data: userLogsData, isLoading: loadingUserLogs } = useQuery({
     queryKey: ['admin', 'user-logs', userLogsTarget?.id],
     queryFn: () => adminApi.userLogs(userLogsTarget.id, { limit: 30 }),
     enabled: Boolean(userLogsTarget),
   });
 
-  const { data: auditLogsData } = useQuery({
+  const { data: auditLogsData, isLoading: loadingAuditLogs } = useQuery({
     queryKey: ['admin', 'audit-logs'],
     queryFn: () => adminApi.auditLogs({ limit: 50 }),
     enabled: tab === 'logs',
@@ -104,6 +107,15 @@ export default function AdminPage() {
     onError: (err) => toast.error(err.message),
   });
 
+  const updateRoleMut = useMutation({
+    mutationFn: ({ id, role }) => adminApi.updateUserRole(id, role),
+    onSuccess: (res) => {
+      invalidateAdmin();
+      toast.success(`Đã đổi quyền ${res.email} thành ${res.role}`);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
   const broadcastMut = useMutation({
     mutationFn: (payload) => adminApi.broadcast(payload),
     onSuccess: (res) => {
@@ -135,7 +147,11 @@ export default function AdminPage() {
 
   const deleteCatMut = useMutation({
     mutationFn: adminApi.deleteStandardCategory,
-    onSuccess: invalidateAdmin,
+    onSuccess: () => {
+      invalidateAdmin();
+      toast.success('Đã xóa danh mục chuẩn');
+    },
+    onError: (err) => toast.error(err.message),
   });
 
   const createIconMut = useMutation({
@@ -150,7 +166,11 @@ export default function AdminPage() {
 
   const deleteIconMut = useMutation({
     mutationFn: adminApi.deleteIcon,
-    onSuccess: invalidateAdmin,
+    onSuccess: () => {
+      invalidateAdmin();
+      toast.success('Đã xóa biểu tượng');
+    },
+    onError: (err) => toast.error(err.message),
   });
 
   const createCurMut = useMutation({
@@ -169,6 +189,15 @@ export default function AdminPage() {
       invalidateAdmin();
       toast.success('Đã cập nhật tỷ giá tham chiếu');
     },
+  });
+
+  const deleteCurMut = useMutation({
+    mutationFn: adminApi.deleteCurrency,
+    onSuccess: () => {
+      invalidateAdmin();
+      toast.success('Đã xóa đơn vị tiền tệ');
+    },
+    onError: (err) => toast.error(err.message),
   });
 
   return (
@@ -257,7 +286,12 @@ export default function AdminPage() {
                           <Button
                             variant="ghost"
                             className="text-xs px-2 py-1"
-                            onClick={() => lockMut.mutate({ id: u.id, lock: !u.isLocked })}
+                            onClick={() => {
+                              const msg = u.isLocked
+                                ? `Mở khóa tài khoản ${u.email}?`
+                                : `Khóa tài khoản ${u.email}? Người dùng sẽ bị đăng xuất ngay.`;
+                              if (window.confirm(msg)) lockMut.mutate({ id: u.id, lock: !u.isLocked });
+                            }}
                             title={u.isLocked ? 'Mở khóa' : 'Khóa tài khoản'}
                           >
                             {u.isLocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
@@ -265,7 +299,11 @@ export default function AdminPage() {
                           <Button
                             variant="ghost"
                             className="text-xs px-2 py-1"
-                            onClick={() => resetPassMut.mutate(u.id)}
+                            onClick={() => {
+                              if (window.confirm(`Cấp lại mật khẩu cho ${u.email}? Mọi phiên đăng nhập hiện tại sẽ bị thu hồi.`)) {
+                                resetPassMut.mutate(u.id);
+                              }
+                            }}
                             title="Cấp lại mật khẩu"
                           >
                             <KeyRound className="w-4 h-4" />
@@ -278,9 +316,37 @@ export default function AdminPage() {
                           >
                             <Activity className="w-4 h-4" />
                           </Button>
+                          <Button
+                            variant="ghost"
+                            className="text-xs px-2 py-1"
+                            disabled={u.id === currentUserId || updateRoleMut.isPending}
+                            onClick={() => {
+                              const nextRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN';
+                              const msg = nextRole === 'ADMIN'
+                                ? `Cấp quyền ADMIN cho ${u.email}?`
+                                : `Thu hồi quyền ADMIN của ${u.email}?`;
+                              if (window.confirm(msg)) updateRoleMut.mutate({ id: u.id, role: nextRole });
+                            }}
+                            title={
+                              u.id === currentUserId
+                                ? 'Không thể tự đổi quyền của chính mình'
+                                : u.role === 'ADMIN'
+                                  ? 'Thu hồi quyền ADMIN'
+                                  : 'Cấp quyền ADMIN'
+                            }
+                          >
+                            <UserCog className="w-4 h-4" />
+                          </Button>
                         </td>
                       </tr>
                     ))}
+                    {(usersData?.items ?? []).length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-10 text-center text-sm text-gray-500">
+                          Không tìm thấy người dùng phù hợp.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -374,8 +440,11 @@ export default function AdminPage() {
                   <Badge tone={c.type === 'INCOME' ? 'green' : 'red'}>{c.type}</Badge>
                   <button
                     type="button"
-                    onClick={() => deleteCatMut.mutate(c.id)}
+                    onClick={() => {
+                      if (window.confirm(`Xóa danh mục chuẩn "${c.name}"?`)) deleteCatMut.mutate(c.id);
+                    }}
                     className="text-gray-400 hover:text-red-600 ml-1"
+                    title="Xóa danh mục"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -430,8 +499,11 @@ export default function AdminPage() {
                   <span className="text-gray-500">{ic.code}</span>
                   <button
                     type="button"
-                    onClick={() => deleteIconMut.mutate(ic.id)}
+                    onClick={() => {
+                      if (window.confirm(`Xóa biểu tượng "${ic.code}"?`)) deleteIconMut.mutate(ic.id);
+                    }}
                     className="text-gray-400 hover:text-red-600"
+                    title="Xóa biểu tượng"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -495,6 +567,7 @@ export default function AdminPage() {
                     <th className="py-2">Tên</th>
                     <th className="py-2">Ký hiệu</th>
                     <th className="py-2">Tỷ giá tham chiếu (VND)</th>
+                    <th className="py-2 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
@@ -517,6 +590,25 @@ export default function AdminPage() {
                           className="input-field w-32 py-1 text-xs"
                         />
                       </td>
+                      <td className="py-2 text-right">
+                        {c.isDefault ? (
+                          <span className="inline-block px-2 py-1 text-[11px] text-gray-400">Mặc định</span>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            className="text-xs px-2 py-1"
+                            title="Xóa đơn vị tiền tệ"
+                            disabled={deleteCurMut.isPending}
+                            onClick={() => {
+                              if (window.confirm(`Xóa đơn vị tiền tệ ${c.code} (${c.name})?`)) {
+                                deleteCurMut.mutate(c.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -530,18 +622,25 @@ export default function AdminPage() {
       {tab === 'logs' && (
         <div className="card">
           <h2 className="font-semibold text-base mb-3">Nhật ký hoạt động toàn hệ thống</h2>
-          <ul className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
-            {(auditLogsData?.items ?? []).map((l) => (
-              <li key={l.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                <div>
-                  <Badge tone="blue" className="mr-2">{l.action}</Badge>
-                  <span className="font-medium">{l.user?.email || 'Hệ thống'}: </span>
-                  <span className="text-gray-600 dark:text-slate-300">{l.detail}</span>
-                </div>
-                <span className="text-xs text-gray-400">{formatDateTime(l.createdAt)}</span>
-              </li>
-            ))}
-          </ul>
+          {loadingAuditLogs ? (
+            <p className="py-8 text-center text-sm text-gray-500">Đang tải nhật ký...</p>
+          ) : (
+            <ul className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
+              {(auditLogsData?.items ?? []).map((l) => (
+                <li key={l.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <div>
+                    <Badge tone="blue" className="mr-2">{l.action}</Badge>
+                    <span className="font-medium">{l.user?.email || 'Hệ thống'}: </span>
+                    <span className="text-gray-600 dark:text-slate-300">{l.detail}</span>
+                  </div>
+                  <span className="text-xs text-gray-400">{formatDateTime(l.createdAt)}</span>
+                </li>
+              ))}
+              {!(auditLogsData?.items?.length) && (
+                <li className="py-8 text-center text-sm text-gray-500">Chưa có hoạt động nào.</li>
+              )}
+            </ul>
+          )}
         </div>
       )}
 
@@ -572,7 +671,10 @@ export default function AdminPage() {
         size="lg"
       >
         <ul className="divide-y divide-gray-100 dark:divide-slate-800 text-sm max-h-96 overflow-y-auto">
-          {(userLogsData?.items ?? []).map((l) => (
+          {loadingUserLogs && (
+            <li className="py-6 text-center text-xs text-gray-400">Đang tải nhật ký...</li>
+          )}
+          {!loadingUserLogs && (userLogsData?.items ?? []).map((l) => (
             <li key={l.id} className="py-2 flex justify-between gap-2">
               <div>
                 <Badge tone="blue" className="mr-2">{l.action}</Badge>
@@ -581,7 +683,7 @@ export default function AdminPage() {
               <span className="text-xs text-gray-400 shrink-0">{formatDateTime(l.createdAt)}</span>
             </li>
           ))}
-          {!(userLogsData?.items?.length) && (
+          {!loadingUserLogs && !(userLogsData?.items?.length) && (
             <li className="py-6 text-center text-xs text-gray-400">Chưa có hoạt động nào.</li>
           )}
         </ul>

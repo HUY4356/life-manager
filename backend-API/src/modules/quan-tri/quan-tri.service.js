@@ -172,8 +172,15 @@ export async function updateUserRole(adminId, targetUserId, role, ipAddress = nu
 }
 
 export async function listAuditLogs({ userId, action, page = 1, limit = 30 } = {}) {
+  // Khi xem nhật ký của một user, gồm cả hành động do user thực hiện và hành động
+  // của quản trị viên nhắm tới user đó (khóa/mở khóa, cấp lại mật khẩu, đổi quyền...).
   const where = {
-    ...(userId && { userId }),
+    ...(userId && {
+      OR: [
+        { userId },
+        { targetModel: 'User', targetId: userId },
+      ],
+    }),
     ...(action && { action }),
   };
 
