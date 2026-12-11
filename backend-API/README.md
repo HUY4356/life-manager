@@ -395,9 +395,9 @@ docker run --rm -p 3000:3000 --env-file .env -e "DATABASE_URL=postgresql://lifem
 
 
 cd backend-API
-$env:DATABASE_URL="postgresql://life_manager_db_30sj_user:btxYDp5Aogc3saASzDdyRlG4DErWjPVR@dpg-dcb6vc8u01pc73fe2f5g-a.singapore-postgres.render.com/life_manager_db_30sj"
-$env:ADMIN_EMAIL="admin@huy.com"
-$env:ADMIN_PASSWORD="huy.123!"
+$env:DATABASE_URL=""
+$env:ADMIN_EMAIL="admin@.com"
+$env:ADMIN_PASSWORD="admin.123!"
 npm ci
 npx prisma generate
 node prisma/seed.js

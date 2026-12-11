@@ -30,6 +30,10 @@ export default {
       fontFamily: {
         sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
+      // Nâng cỡ chữ nội dung chính từ 14px lên 16px cho dễ đọc hơn.
+      fontSize: {
+        sm: ['18px', { lineHeight: '1.5rem' }],
+      },
     },
   },
   plugins: [],

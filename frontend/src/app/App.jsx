@@ -236,7 +236,7 @@ export default function App() {
       {/* Main Content (100% full-width fluid on desktop, full-bleed hero on mobile dashboard) */}
       <div
         className={`flex-1 min-w-0 relative transition-[padding] duration-500 ease-out ${
-          isDesktop ? (sidebarCollapsed ? 'md:pl-[82px]' : 'md:pl-[242px]') : ''
+          isDesktop ? (sidebarCollapsed ? 'md:pl-[82px]' : 'md:pl-[318px]') : ''
         }`}
       >
         {!isMobileDashboard && (

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
   Camera,
   History,
+  Image as ImageIcon,
   KeyRound,
   LogOut,
   MonitorSmartphone,
@@ -122,6 +123,42 @@ export default function SettingsPage() {
     onError: (err) => toast.error(err.message),
   });
 
+  const coverInputRef = useRef(null);
+
+  const updateCoverMut = useMutation({
+    mutationFn: async (file) => {
+      const uploaded = await uploadImage(file, 'other');
+      return authApi.updateProfile({ coverImageUrl: uploaded.url });
+    },
+    onSuccess: (user) => {
+      authStore.user = user;
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      toast.success('Đã cập nhật ảnh bìa');
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const removeCoverMut = useMutation({
+    mutationFn: () => authApi.updateProfile({ coverImageUrl: null }),
+    onSuccess: (user) => {
+      authStore.user = user;
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      toast.success('Đã xóa ảnh bìa');
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const handlePickCover = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ảnh bìa tối đa 5MB');
+      return;
+    }
+    updateCoverMut.mutate(file);
+  };
+
   const changePassMut = useMutation({
     mutationFn: ({ currentPassword, newPassword }) =>
       authApi.changePassword({ currentPassword, newPassword }),
@@ -200,6 +237,8 @@ export default function SettingsPage() {
   };
 
   const avatarSrc = resolveAssetUrl(me?.avatarUrl);
+  const coverImageSrc = resolveAssetUrl(me?.coverImageUrl);
+  const isCoverBusy = updateCoverMut.isPending || removeCoverMut.isPending;
 
   return (
     <div className="space-y-6">
@@ -236,60 +275,114 @@ export default function SettingsPage() {
       {/* Tab 1: Hồ sơ */}
       {tab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="card flex flex-col items-center text-center">
-            <div className="relative">
-              {avatarSrc ? (
+          <section className="card flex flex-col items-center overflow-hidden p-0 text-center">
+            {/* Ảnh bìa làm nền phía sau ảnh đại diện */}
+            <div className="relative h-36 sm:h-44 w-full bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7]">
+              {coverImageSrc ? (
                 <img
-                  src={avatarSrc}
-                  alt="Avatar"
-                  className="w-24 h-24 rounded-full object-cover border-2 border-primary-100"
+                  src={coverImageSrc}
+                  alt="Ảnh bìa"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-3xl font-bold">
-                  {(me?.name || me?.email || 'U').charAt(0).toUpperCase()}
+                <div className="flex h-full w-full items-center justify-center text-sm font-medium text-white/80">
+                  Chưa có ảnh bìa
                 </div>
               )}
-              <label className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center cursor-pointer shadow hover:bg-primary-700">
-                <Camera className="w-4 h-4" />
+              <div className="pointer-events-none absolute inset-0 bg-slate-950/30" />
+              <div className="absolute right-2 top-2 z-10 flex flex-wrap items-center justify-end gap-1.5">
                 <input
+                  ref={coverInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                   className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadAvatarMut.mutate(file);
-                  }}
+                  onChange={handlePickCover}
+                  aria-label="Chọn ảnh bìa"
                 />
-              </label>
-            </div>
-            <h2 className="mt-3 font-semibold text-lg">{me?.name || 'Người dùng'}</h2>
-            <p className="text-sm text-gray-500">{me?.email}</p>
-            <div className="mt-2 flex items-center gap-2">
-              <Badge tone={me?.role === 'ADMIN' ? 'purple' : 'blue'}>{me?.role || 'USER'}</Badge>
-              {me?.lastLoginAt && (
-                <span className="text-xs text-gray-400">
-                  Đăng nhập: {formatDateTime(me.lastLoginAt)}
-                </span>
-              )}
+                <button
+                  type="button"
+                  onClick={() => coverInputRef.current?.click()}
+                  disabled={isCoverBusy}
+                  aria-busy={updateCoverMut.isPending}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950/55 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-slate-950/70 disabled:cursor-wait disabled:opacity-60"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  {updateCoverMut.isPending
+                    ? 'Đang tải...'
+                    : coverImageSrc
+                      ? 'Đổi ảnh bìa'
+                      : 'Thêm ảnh bìa'}
+                </button>
+                {coverImageSrc && (
+                  <button
+                    type="button"
+                    onClick={() => removeCoverMut.mutate()}
+                    disabled={isCoverBusy}
+                    aria-busy={removeCoverMut.isPending}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600/80 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-rose-600 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {removeCoverMut.isPending ? 'Đang xóa...' : 'Xóa ảnh bìa'}
+                  </button>
+                )}
+              </div>
             </div>
 
-            {summary && (
-              <div className="w-full mt-5 pt-4 border-t border-gray-100 dark:border-slate-800 space-y-2 text-sm text-left">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Tổng tài sản</span>
-                  <span className="font-semibold text-primary-600">{formatVND(summary.totalBalance)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Số lượng ví</span>
-                  <span className="font-medium">{summary.accounts?.length ?? 0}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Nợ ròng</span>
-                  <span className="font-medium">{formatVND(summary.debts?.netDebt)}</span>
-                </div>
+            <div className="relative z-10 -mt-12 flex w-full flex-col items-center px-4 pb-4 text-center">
+              <div className="relative">
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt="Avatar"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-white dark:border-slate-800 shadow-lg"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-3xl font-bold border-4 border-white dark:border-slate-800 shadow-lg">
+                    {(me?.name || me?.email || 'U').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <label className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center cursor-pointer shadow hover:bg-primary-700">
+                  <Camera className="w-4 h-4" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) uploadAvatarMut.mutate(file);
+                    }}
+                  />
+                </label>
               </div>
-            )}
-          </div>
+              <h2 className="mt-3 font-semibold text-lg">{me?.name || 'Người dùng'}</h2>
+              <p className="max-w-full px-4 text-sm text-gray-500 break-all">{me?.email}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <Badge tone={me?.role === 'ADMIN' ? 'purple' : 'blue'}>{me?.role || 'USER'}</Badge>
+                {me?.lastLoginAt && (
+                  <span className="text-xs text-gray-400">
+                    Đăng nhập: {formatDateTime(me.lastLoginAt)}
+                  </span>
+                )}
+              </div>
+
+              {summary && (
+                <div className="w-full mt-5 pt-4 border-t border-gray-100 dark:border-slate-800 space-y-2 text-sm text-left">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Tổng tài sản</span>
+                    <span className="font-semibold text-primary-600">{formatVND(summary.totalBalance)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Số lượng ví</span>
+                    <span className="font-medium">{summary.accounts?.length ?? 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Nợ ròng</span>
+                    <span className="font-medium">{formatVND(summary.debts?.netDebt)}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
 
           <form onSubmit={handleSaveProfile} className="card lg:col-span-2 space-y-4">
             <h3 className="font-semibold text-base">Thông tin cá nhân</h3>

@@ -1,12 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   ArrowLeftRight,
   BarChart3,
   Bell,
   Calendar,
-  Camera,
   ChevronRight,
   Eye,
   EyeOff,
@@ -31,17 +30,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api, resolveAssetUrl, uploadImage } from '../../../api/client.js';
-import { authApi } from '../../../api/auth.js';
+import { api, resolveAssetUrl } from '../../../api/client.js';
 import { reportsApi } from '../../../api/lifeApi.js';
 import { syncNow, useSyncStatus } from '../../../api/sync.js';
-import { authStore } from '../../../store/useAuthStore.js';
 import { formatVND, formatSignedVND, formatDateShort } from '../../../lib/format.js';
-import { useQueryClient } from '../../../app/providers.jsx';
 import { ThemeToggle } from '../../../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../../../components/ui/OfflineBanner.jsx';
 import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
-import { useToast } from '../../../components/ui/Toast.jsx';
 import {
   CHART_DONUT_COLORS,
   CategoryIcon,
@@ -81,7 +76,7 @@ function formatShortDay(periodStr) {
 
 export default function DashboardPage() {
   const outletCtx = useOutletContext() || {};
-  const [hideBalance, setHideBalance] = useState(false);
+  const [hideBalance, setHideBalance] = useState(true);
   const [overviewRange, setOverviewRange] = useState('week');
   const [accountTab, setAccountTab] = useState('all');
 
@@ -110,6 +105,8 @@ export default function DashboardPage() {
     staleTime: 60_000,
   });
 
+  const coverImageSrc = resolveAssetUrl(outletCtx.user?.coverImageUrl);
+
   const mobileHeroProps = {
     user: outletCtx.user,
     avatarSrc: outletCtx.avatarSrc,
@@ -120,6 +117,7 @@ export default function DashboardPage() {
     hideBalance,
     onToggleBalance: () => setHideBalance((prev) => !prev),
     isLoading,
+    coverImageSrc,
   };
 
   if (isLoading) {
@@ -257,10 +255,21 @@ export default function DashboardPage() {
               <div className="md:col-span-5 space-y-4">
                 {/* Desktop Hero Total Balance Card */}
                 <section className="hidden md:block relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7] p-5 text-white shadow-[0_12px_28px_-8px_rgba(0,149,255,0.45)]">
-                <div className="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/15 blur-xl" />
-                <div className="pointer-events-none absolute -left-10 -bottom-10 w-28 h-28 rounded-full bg-sky-300/20 blur-xl" />
+                {coverImageSrc && (
+                  <>
+                    <img
+                      src={coverImageSrc}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-0 z-0 bg-slate-950/55" />
+                  </>
+                )}
+                <div className="pointer-events-none absolute -right-8 -top-8 z-0 w-32 h-32 rounded-full bg-white/15 blur-xl" />
+                <div className="pointer-events-none absolute -left-10 -bottom-10 z-0 w-28 h-28 rounded-full bg-sky-300/20 blur-xl" />
 
-                <div className="relative flex items-center justify-between gap-2">
+                <div className="relative z-10 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-sky-100 flex items-center gap-1.5">
                     <Wallet className="w-3.5 h-3.5" />
                     Tổng số dư khả dụng
@@ -274,7 +283,7 @@ export default function DashboardPage() {
                   </Link>
                 </div>
 
-                <div className="relative mt-3 flex items-center justify-between gap-3">
+                <div className="relative z-10 mt-3 flex items-center justify-between gap-3">
                   <p className="text-2xl sm:text-3xl font-bold tracking-tight truncate">
                     {hideBalance ? '•••••••• đ' : formatVND(data?.summary?.totalBalance)}
                   </p>
@@ -288,7 +297,7 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                <div className="relative mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs text-sky-50">
+                <div className="relative z-10 mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs text-sky-50">
                   <span>{accounts.length} tài khoản đang theo dõi</span>
                   <span className="font-semibold bg-white/15 px-2 py-0.5 rounded-full">
                     Tiết kiệm: {cashflow.savingsRate ?? 0}%
@@ -298,13 +307,13 @@ export default function DashboardPage() {
 
               {/* Income vs Expense Card */}
               <section className="card">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-3">
+                  <h2 className="text-sm font-bold tracking-tight text-slate-800 dark:text-slate-100">
                     Thu & Chi tháng {data?.month ?? ''}
                   </h2>
                   <Link
                     to="/bao-cao"
-                    className="text-xs font-semibold text-[#0095FF] hover:underline"
+                    className="text-xs font-semibold text-[#0095FF] hover:underline shrink-0 ml-auto"
                   >
                     Chi tiết
                   </Link>
@@ -769,25 +778,9 @@ function MobileDashboardHero({
   hideBalance,
   onToggleBalance,
   isLoading,
+  coverImageSrc,
 }) {
   const { online, pending, syncing } = useSyncStatus();
-  const coverInputRef = useRef(null);
-  const queryClient = useQueryClient();
-  const toast = useToast();
-  const coverImageSrc = resolveAssetUrl(user?.coverImageUrl);
-
-  const uploadCoverMutation = useMutation({
-    mutationFn: async (file) => {
-      const uploaded = await uploadImage(file, 'other');
-      return authApi.updateProfile({ coverImageUrl: uploaded.url });
-    },
-    onSuccess: (updatedUser) => {
-      authStore.user = updatedUser;
-      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-      toast.success('Đã cập nhật ảnh bìa');
-    },
-    onError: (error) => toast.error(error.message || 'Không thể cập nhật ảnh bìa'),
-  });
 
   return (
     <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
@@ -804,18 +797,6 @@ function MobileDashboardHero({
       )}
       <div className="pointer-events-none absolute -right-10 -top-10 z-0 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
       <div className="pointer-events-none absolute -left-8 bottom-0 z-0 w-28 h-28 rounded-full bg-cyan-200/20 blur-xl" />
-      <input
-        ref={coverInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) uploadCoverMutation.mutate(file);
-          event.target.value = '';
-        }}
-        aria-label="Chọn ảnh bìa"
-      />
 
       {/* Top Row: Avatar + Two-line Greeting on Left, Action Controls on Right */}
       <div className="relative z-10 flex items-center justify-between gap-2">
@@ -917,23 +898,6 @@ function MobileDashboardHero({
         >
           <ChevronRight className="w-5 h-5" />
         </Link>
-      </div>
-
-      <div className="relative z-10 mt-3 flex justify-end">
-        <button
-          type="button"
-          onClick={() => coverInputRef.current?.click()}
-          disabled={uploadCoverMutation.isPending}
-          aria-busy={uploadCoverMutation.isPending}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950/25 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-slate-950/40 disabled:cursor-wait disabled:opacity-70"
-        >
-          <Camera className="h-4 w-4" aria-hidden="true" />
-          {uploadCoverMutation.isPending
-            ? 'Đang tải ảnh...'
-            : coverImageSrc
-              ? 'Đổi ảnh bìa'
-              : 'Thêm ảnh bìa'}
-        </button>
       </div>
     </section>
   );
