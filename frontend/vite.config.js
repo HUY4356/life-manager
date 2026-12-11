@@ -15,7 +15,7 @@ export default defineConfig({
         short_name: 'LifeManager',
         description: 'Quản lý tài chính cá nhân và thời biểu',
         lang: 'vi',
-        theme_color: '#2563eb',
+        theme_color: '#0095FF',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',

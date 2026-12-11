@@ -36,6 +36,7 @@ import { syncNow, useSyncStatus } from '../../../api/sync.js';
 import { formatVND, formatSignedVND, formatDateShort } from '../../../lib/format.js';
 import { ThemeToggle } from '../../../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../../../components/ui/OfflineBanner.jsx';
+import { useStatusBarColor } from '../../../hooks/useStatusBarColor.js';
 import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
 import {
   CHART_DONUT_COLORS,
@@ -781,9 +782,23 @@ function MobileDashboardHero({
   coverImageSrc,
 }) {
   const { online, pending, syncing } = useSyncStatus();
+  const statusBarColor = useStatusBarColor(coverImageSrc);
 
   return (
-    <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
+    <>
+      {/* Dải tint 11px: iOS 26+ lấy màu thanh trạng thái từ phần tử fixed ở mép trên.
+          background-clip: text để không vẽ gì lên giao diện. */}
+      <div
+        aria-hidden="true"
+        className="md:hidden fixed top-0 inset-x-0 h-[11px] pointer-events-none z-[2147483647]"
+        style={{
+          backgroundColor: statusBarColor,
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          color: 'transparent',
+        }}
+      />
+      <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
       {coverImageSrc && (
         <>
           <img
@@ -900,6 +915,7 @@ function MobileDashboardHero({
         </Link>
       </div>
     </section>
+    </>
   );
 }
 
