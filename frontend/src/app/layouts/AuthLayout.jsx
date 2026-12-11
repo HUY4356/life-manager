@@ -18,7 +18,7 @@ export default function AuthLayout({ children, bare = false }) {
                 LM
               </div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Life Manager</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Quản lý tài chính & thời biểu cá nhân</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Tài chính & Thời gian</p>
             </div>
             {children ?? <Outlet />}
           </div>

@@ -75,7 +75,7 @@ export function CollapsibleSidebar({
           </span>
           <span className="u417-lb u417-hd-text">
             <b>Life Manager</b>
-            <small>Tài chính & Thời biểu</small>
+            <small>Tài chính & Thời gian</small>
           </span>
         </Link>
 
