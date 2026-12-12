@@ -9,14 +9,24 @@ const registerSchema = z.object({
   email:    z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(8, 'Mật khẩu tối thiểu 8 ký tự').max(128),
   name:     z.string().trim().min(1).max(100).optional(),
-  username: z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_.-]+$/).optional(),
+  username: z
+    .string()
+    .trim()
+    .normalize('NFC')
+    .min(3, 'Tên đăng nhập tối thiểu 3 ký tự')
+    .max(50, 'Tên đăng nhập tối đa 50 ký tự')
+    .regex(
+      /^[\p{L}\p{N}_.-]+$/u,
+      'Tên đăng nhập chỉ gồm chữ cái (kể cả tiếng Việt), số, dấu _, ., -',
+    )
+    .optional(),
   phone:    z.string().trim().min(8).max(20).optional(),
 });
 
 const loginSchema = z
   .object({
     email:    z.string().trim().toLowerCase().pipe(z.email()).optional(),
-    username: z.string().trim().min(1).max(50).optional(),
+    username: z.string().trim().normalize('NFC').min(1).max(50).optional(),
     password: z.string().min(1).max(128),
   })
   .refine((v) => v.email || v.username, {
@@ -41,7 +51,17 @@ const coverImageUrlRule = profileImageUrlRule('ảnh bìa');
 
 const updateProfileSchema = z.object({
   name:      z.string().trim().min(1).max(100).optional(),
-  username:  z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_.-]+$/).nullish(),
+  username:  z
+    .string()
+    .trim()
+    .normalize('NFC')
+    .min(3, 'Tên đăng nhập tối thiểu 3 ký tự')
+    .max(50, 'Tên đăng nhập tối đa 50 ký tự')
+    .regex(
+      /^[\p{L}\p{N}_.-]+$/u,
+      'Tên đăng nhập chỉ gồm chữ cái (kể cả tiếng Việt), số, dấu _, ., -',
+    )
+    .nullish(),
   phone:     z.string().trim().min(8).max(20).nullish(),
   avatarUrl: avatarUrlRule.nullish(),
   coverImageUrl: coverImageUrlRule.nullish(),

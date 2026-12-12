@@ -7,15 +7,23 @@ import { authApi, setSession } from '../../../api/auth.js';
 import { Input } from '../../../components/ui/Input.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 
+const usernameField = z.preprocess(
+  (v) => (typeof v === 'string' ? v.normalize('NFC') : v),
+  z
+    .string()
+    .trim()
+    .max(50, 'Tên đăng nhập tối đa 50 ký tự')
+    .refine((v) => v === '' || v.length >= 3, 'Tên đăng nhập tối thiểu 3 ký tự')
+    .refine(
+      (v) => /^[\p{L}\p{N}_.-]*$/u.test(v),
+      'Chỉ gồm chữ cái (kể cả tiếng Việt), số, _, ., -',
+    ),
+);
+
 const schema = z.object({
   name: z.string().trim().min(1, 'Vui lòng nhập họ tên').max(100),
   email: z.string().trim().email('Email không hợp lệ'),
-  username: z
-    .string()
-    .trim()
-    .regex(/^[a-zA-Z0-9_.-]*$/, 'Chỉ gồm chữ, số, _, ., -')
-    .max(50)
-    .optional(),
+  username: usernameField.optional(),
   phone: z.string().trim().max(20).optional(),
   password: z.string().min(8, 'Mật khẩu tối thiểu 8 ký tự').max(128),
 });
