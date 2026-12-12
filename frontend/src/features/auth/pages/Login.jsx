@@ -316,8 +316,8 @@ export default function LoginPage() {
         </div>
           </div>
 
-      <div className="w-full rounded-2xl border border-sky-100 bg-white/80 dark:border-slate-800 dark:bg-slate-900/90 p-3.5 shadow-sm backdrop-blur">
-        <p className="text-center text-xs font-semibold text-[#0095FF] dark:text-sky-300">
+      <div className="w-full rounded-2xl border border-green-100 bg-white/80 dark:border-slate-800 dark:bg-slate-900/90 p-3.5 shadow-sm backdrop-blur">
+        <p className="text-center text-xs font-semibold text-[#228B22] dark:text-[#78C67E]">
           Dùng Life Manager như ứng dụng
         </p>
         <p className="mt-0.5 text-center text-[11px] text-slate-500 dark:text-slate-400">

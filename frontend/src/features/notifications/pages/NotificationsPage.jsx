@@ -102,7 +102,7 @@ export default function NotificationsPage() {
               onClick={() => setFilterRead(val)}
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium ${
                 filterRead === val
-                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-[#6FBF73] shadow-sm'
                   : 'text-gray-600 dark:text-slate-400'
               }`}
             >

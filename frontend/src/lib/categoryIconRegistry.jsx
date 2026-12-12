@@ -2,7 +2,7 @@ import React from 'react';
 import { Star } from 'lucide-react';
 
 export const CHART_DONUT_COLORS = [
-  '#0095FF',
+  '#228B22',
   '#F97316',
   '#10B981',
   '#8B5CF6',
@@ -13,7 +13,7 @@ export const CHART_DONUT_COLORS = [
 ];
 
 const FALLBACK_SWATCHES = [
-  { key: 'sky', bg: 'bg-[#E6F4FF] dark:bg-sky-950/60', accent: '#0095FF', soft: '#BAE6FD', mid: '#38BDF8', deep: '#0284C7' },
+  { key: 'sky', bg: 'bg-[#EAF6EB] dark:bg-[#1B2A1C]/70', accent: '#228B22', soft: '#B7E4BC', mid: '#4CAF50', deep: '#1A6E1A' },
   { key: 'violet', bg: 'bg-violet-50 dark:bg-violet-950/60', accent: '#8B5CF6', soft: '#DDD6FE', mid: '#A78BFA', deep: '#6D28D9' },
   { key: 'emerald', bg: 'bg-emerald-50 dark:bg-emerald-950/60', accent: '#10B981', soft: '#A7F3D0', mid: '#34D399', deep: '#059669' },
   { key: 'amber', bg: 'bg-amber-50 dark:bg-amber-950/60', accent: '#F59E0B', soft: '#FDE68A', mid: '#FBBF24', deep: '#D97706' },
@@ -124,13 +124,13 @@ function renderArtwork(key, palette) {
     case 'carwash':
       return (
         <svg viewBox="0 0 40 40" className="w-[72%] h-[72%]" fill="none" aria-hidden="true">
-          <path d="M13 8.5v3M20 7.5v3.5M27 8.5v3" stroke="#38BDF8" strokeWidth="2.3" strokeLinecap="round" />
-          <path d="M11.5 21.5l2.5-5.5h12l2.5 5.5h-17Z" fill="#38BDF8" />
-          <rect x="8" y="21" width="24" height="8.5" rx="3.2" fill="#0095FF" />
+          <path d="M13 8.5v3M20 7.5v3.5M27 8.5v3" stroke="#4CAF50" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M11.5 21.5l2.5-5.5h12l2.5 5.5h-17Z" fill="#4CAF50" />
+          <rect x="8" y="21" width="24" height="8.5" rx="3.2" fill="#228B22" />
           <circle cx="13" cy="25" r="1.8" fill="#E0F2FE" />
           <circle cx="27" cy="25" r="1.8" fill="#E0F2FE" />
-          <rect x="11" y="29.5" width="4" height="3" rx="1" fill="#0369A1" />
-          <rect x="25" y="29.5" width="4" height="3" rx="1" fill="#0369A1" />
+          <rect x="11" y="29.5" width="4" height="3" rx="1" fill="#1A5E1A" />
+          <rect x="25" y="29.5" width="4" height="3" rx="1" fill="#1A5E1A" />
         </svg>
       );
     case 'repair':
@@ -187,8 +187,8 @@ function renderArtwork(key, palette) {
     case 'education':
       return (
         <svg viewBox="0 0 40 40" className="w-[72%] h-[72%]" fill="none" aria-hidden="true">
-          <path d="m6 17 14-6.5L34 17 20 23.5 6 17Z" fill="#0095FF" />
-          <path d="M12 20v7.5c0 2.2 3.6 4 8 4s8-1.8 8-4V20l-8 3.6L12 20Z" fill="#38BDF8" />
+          <path d="m6 17 14-6.5L34 17 20 23.5 6 17Z" fill="#228B22" />
+          <path d="M12 20v7.5c0 2.2 3.6 4 8 4s8-1.8 8-4V20l-8 3.6L12 20Z" fill="#4CAF50" />
           <path d="M32 18v8" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
@@ -225,13 +225,13 @@ function renderArtwork(key, palette) {
           <rect x="7.5" y="24" width="5" height="9" rx="1.5" fill="#14B8A6" />
           <rect x="15" y="19" width="5" height="14" rx="1.5" fill="#0D9488" />
           <rect x="22.5" y="14" width="5" height="19" rx="1.5" fill="#10B981" />
-          <path d="m8 18 8-5 6 3 9-8m0 0h-5m5 0v5" stroke="#0095FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m8 18 8-5 6 3 9-8m0 0h-5m5 0v5" stroke="#228B22" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case 'transfer':
       return (
         <svg viewBox="0 0 40 40" className="w-[72%] h-[72%]" fill="none" aria-hidden="true">
-          <path d="M10 15.5h19l-4.5-4.5" stroke="#0095FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M10 15.5h19l-4.5-4.5" stroke="#228B22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M30 24.5H11l4.5 4.5" stroke="#10B981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
@@ -256,19 +256,19 @@ const KEYWORD_RULES = [
   { key: 'food', match: ['an uong', 'do an', 'thuc pham', 'food', 'meal'], color: '#F59E0B', bg: 'bg-amber-50 dark:bg-amber-950/60' },
   { key: 'fuel', match: ['xang', 'do xang', 'nhien lieu', 'fuel', 'gas'], color: '#22C55E', bg: 'bg-green-50 dark:bg-green-950/60' },
   { key: 'parking', match: ['gui xe', 'bai xe', 'parking', 've xe'], color: '#F59E0B', bg: 'bg-amber-50 dark:bg-amber-950/60' },
-  { key: 'carwash', match: ['rua xe', 've sinh xe', 'car wash'], color: '#0095FF', bg: 'bg-[#E6F4FF] dark:bg-sky-950/60' },
+  { key: 'carwash', match: ['rua xe', 've sinh xe', 'car wash'], color: '#228B22', bg: 'bg-[#EAF6EB] dark:bg-[#1B2A1C]/70' },
   { key: 'repair', match: ['sua chua', 'bao duong', 'thay dau', 'repair', 'maintenance'], color: '#9333EA', bg: 'bg-purple-50 dark:bg-purple-950/60' },
   { key: 'taxi', match: ['taxi', 'grab', 'be ', 'xanh sm', 'di lai', 'di chuyen', 'thue xe', 'transport'], color: '#EC4899', bg: 'bg-pink-50 dark:bg-pink-950/60' },
   { key: 'housing', match: ['nha o', 'thue nha', 'tien nha', 'chung cu', 'can ho', 'housing', 'rent'], color: '#6366F1', bg: 'bg-indigo-50 dark:bg-indigo-950/60' },
   { key: 'bills', match: ['hoa don', 'dien ', 'nuoc ', 'internet', 'wifi', 'cuoc dien thoai', 'tien ich', 'bill', 'utility'], color: '#EAB308', bg: 'bg-yellow-50 dark:bg-yellow-950/60' },
   { key: 'entertainment', match: ['giai tri', 'du lich', 'xem phim', 'game', 'concert', 'travel', 'entertainment'], color: '#8B5CF6', bg: 'bg-violet-50 dark:bg-violet-950/60' },
   { key: 'health', match: ['suc khoe', 'y te', 'kham benh', 'thuoc', 'gym', 'health', 'medical'], color: '#F43F5E', bg: 'bg-rose-50 dark:bg-rose-950/60' },
-  { key: 'education', match: ['hoc tap', 'hoc phi', 'sach', 'khoa hoc', 'education', 'study'], color: '#0095FF', bg: 'bg-[#E6F4FF] dark:bg-sky-950/60' },
+  { key: 'education', match: ['hoc tap', 'hoc phi', 'sach', 'khoa hoc', 'education', 'study'], color: '#228B22', bg: 'bg-[#EAF6EB] dark:bg-[#1B2A1C]/70' },
   { key: 'family', match: ['gia dinh', 'con cai', 'cho be', 'bo me', 'family', 'kids'], color: '#F97316', bg: 'bg-orange-50 dark:bg-orange-950/60' },
   { key: 'salary', match: ['luong', 'tien luong', 'thu nhap', 'salary', 'income', 'payroll'], color: '#10B981', bg: 'bg-emerald-50 dark:bg-emerald-950/60' },
   { key: 'bonus', match: ['thuong', 'qua tang', 'li xi', 'bieu tang', 'bonus', 'gift'], color: '#F59E0B', bg: 'bg-amber-50 dark:bg-amber-950/60' },
   { key: 'invest', match: ['dau tu', 'co tuc', 'lai suat', 'tiet kiem', 'invest', 'dividend', 'stock'], color: '#0D9488', bg: 'bg-teal-50 dark:bg-teal-950/60' },
-  { key: 'transfer', match: ['chuyen tien', 'chuyen khoan', 'transfer'], color: '#0095FF', bg: 'bg-[#E6F4FF] dark:bg-sky-950/60' },
+  { key: 'transfer', match: ['chuyen tien', 'chuyen khoan', 'transfer'], color: '#228B22', bg: 'bg-[#EAF6EB] dark:bg-[#1B2A1C]/70' },
 ];
 
 const EMOJI_HINT_TO_KEY = {
@@ -381,10 +381,10 @@ export function CategoryIcon({
       {renderArtwork(visual.key, visual.palette)}
       {favorite && (
         <span
-          className="absolute -top-0.5 -right-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-white dark:bg-slate-900 shadow-sm ring-1 ring-sky-100 dark:ring-slate-700"
+          className="absolute -top-0.5 -right-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-white dark:bg-slate-900 shadow-sm ring-1 ring-green-100 dark:ring-slate-700"
           aria-label="Hay dùng"
         >
-          <Star className="h-2.5 w-2.5 fill-[#0095FF] text-[#0095FF]" />
+          <Star className="h-2.5 w-2.5 fill-[#228B22] text-[#228B22]" />
         </span>
       )}
     </span>
@@ -395,13 +395,13 @@ export function WalletIcon({ type, size = 'md', className = '' }) {
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const norm = normalizeText(type);
 
-  let bg = 'bg-[#E6F4FF] dark:bg-sky-950/60';
+  let bg = 'bg-[#EAF6EB] dark:bg-[#1B2A1C]/70';
   let svg = (
     <svg viewBox="0 0 40 40" className="w-[70%] h-[70%]" fill="none" aria-hidden="true">
-      <rect x="6.5" y="11" width="27" height="18" rx="4" fill="#0095FF" />
-      <rect x="9.5" y="14" width="21" height="12" rx="2" fill="#38BDF8" />
+      <rect x="6.5" y="11" width="27" height="18" rx="4" fill="#228B22" />
+      <rect x="9.5" y="14" width="21" height="12" rx="2" fill="#4CAF50" />
       <circle cx="20" cy="20" r="4.2" fill="#E0F2FE" />
-      <text x="20" y="22.5" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#0284C7">
+      <text x="20" y="22.5" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#1A6E1A">
         $
       </text>
     </svg>

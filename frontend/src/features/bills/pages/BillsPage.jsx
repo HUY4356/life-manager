@@ -232,7 +232,7 @@ export default function BillsPage() {
             onClick={() => setTab(val)}
             className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               tab === val
-                ? 'bg-[#0095FF] text-white shadow-sm'
+                ? 'bg-[#228B22] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >

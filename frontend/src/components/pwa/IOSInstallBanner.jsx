@@ -27,7 +27,7 @@ export function IOSInstallBanner() {
       aria-label="Gợi ý cài ứng dụng trên iOS"
       className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-[60] flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white/95 px-3 py-2.5 text-xs text-gray-700 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm sm:text-sm"
     >
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-blue-300">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-[#78C67E]">
         <Share className="h-4 w-4" />
       </span>
 

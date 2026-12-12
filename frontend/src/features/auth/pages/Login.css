@@ -18,24 +18,24 @@
 }
 
 .u062 {
-  --ux-page: #F3F8FC;
+  --ux-page: #F4F8F4;
   --ux-surface: #FFFFFF;
-  --ux-surface-2: #F1F6FA;
-  --ux-surface-3: #E2ECF5;
-  --ux-ink: #0F172A;
-  --ux-ink-2: #475569;
-  --ux-ink-3: #64748B;
-  --ux-line: rgba(15, 23, 42, 0.09);
-  --ux-line-2: rgba(15, 23, 42, 0.17);
-  --ux-accent: #0095FF;
-  --ux-accent-2: #0EA5E9;
-  --ux-accent-soft: rgba(0, 149, 255, 0.14);
+  --ux-surface-2: #F1F7F1;
+  --ux-surface-3: #E2EDE2;
+  --ux-ink: #17181A;
+  --ux-ink-2: #4B4B52;
+  --ux-ink-3: #6E6E76;
+  --ux-line: rgba(24, 25, 28, 0.09);
+  --ux-line-2: rgba(24, 25, 28, 0.17);
+  --ux-accent: #228B22;
+  --ux-accent-2: #2E9B3A;
+  --ux-accent-soft: rgba(34, 139, 34, 0.14);
   --ux-accent-ink: #FFFFFF;
   --ux-mint: #10B981;
   --ux-warn: #D97706;
   --ux-danger: #F43F5E;
   --ux-shadow-strong: rgba(15, 23, 42, 0.18);
-  --ux-grad: linear-gradient(135deg, #0095FF, #0EA5E9 55%, #10B981);
+  --ux-grad: linear-gradient(135deg, #228B22, #2E9B3A 55%, #10B981);
   --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
@@ -58,24 +58,24 @@
 
 html.dark .u062,
 :root[data-theme="dark"] .u062 {
-  --ux-page: #020617;
-  --ux-surface: #0F172A;
-  --ux-surface-2: #1E293B;
-  --ux-surface-3: #334155;
-  --ux-ink: #F1F5F9;
-  --ux-ink-2: rgba(241, 245, 249, 0.72);
-  --ux-ink-3: rgba(241, 245, 249, 0.5);
+  --ux-page: #0A0A0B;
+  --ux-surface: #111113;
+  --ux-surface-2: #1B1B1D;
+  --ux-surface-3: #262628;
+  --ux-ink: #F5F5F6;
+  --ux-ink-2: rgba(245, 245, 246, 0.72);
+  --ux-ink-3: rgba(245, 245, 246, 0.5);
   --ux-line: rgba(255, 255, 255, 0.08);
   --ux-line-2: rgba(255, 255, 255, 0.16);
-  --ux-accent: #38BDF8;
-  --ux-accent-2: #0EA5E9;
-  --ux-accent-soft: rgba(56, 189, 248, 0.18);
-  --ux-accent-ink: #0B0C12;
+  --ux-accent: #4CAF50;
+  --ux-accent-2: #3E9E48;
+  --ux-accent-soft: rgba(76, 175, 80, 0.18);
+  --ux-accent-ink: #0A0A0B;
   --ux-mint: #34D399;
   --ux-warn: #FBBF24;
   --ux-danger: #FB7185;
   --ux-shadow-strong: rgba(0, 0, 0, 0.72);
-  --ux-grad: linear-gradient(135deg, #38BDF8, #0EA5E9 55%, #34D399);
+  --ux-grad: linear-gradient(135deg, #4CAF50, #2E9B3A 55%, #34D399);
 }
 
 .u062.shake {
@@ -140,7 +140,7 @@ html.dark .u062,
   height: 44px;
   border-radius: 14px;
   background: var(--ux-grad);
-  box-shadow: 0 10px 20px -10px rgba(0, 149, 255, 0.55);
+  box-shadow: 0 10px 20px -10px rgba(34, 139, 34, 0.55);
   display: grid;
   place-items: center;
   color: #FFFFFF;
@@ -496,7 +496,7 @@ html.dark .u062,
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0095FF, #0EA5E9);
+  background: linear-gradient(135deg, #228B22, #2E9B3A);
   color: #FFFFFF;
   font-size: 13.5px;
   font-weight: 700;

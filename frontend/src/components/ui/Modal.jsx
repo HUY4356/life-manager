@@ -45,7 +45,7 @@ export function Modal({
         className={`w-full ${sizeClass} max-h-[94vh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden ${panelClassName}`}
       >
         {!hideHeader && (
-          <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 bg-gradient-to-r from-[#E6F4FF]/70 via-[#F5FAFF] to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 bg-gradient-to-r from-[#EAF6EB]/70 via-[#F5FAF5] to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 border-b border-slate-100 dark:border-slate-800 shrink-0">
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
                 {title}

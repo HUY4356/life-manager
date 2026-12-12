@@ -124,8 +124,8 @@ export default function DashboardPage() {
     return (
       <div>
         <MobileDashboardHero {...mobileHeroProps} />
-        <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-3 pt-5 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-6 space-y-4">
-          <div className="hidden md:block h-36 rounded-2xl bg-sky-100/70 dark:bg-slate-900 animate-pulse" />
+        <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F4F8F4] dark:bg-slate-950 px-3 pt-5 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-6 space-y-4">
+          <div className="hidden md:block h-36 rounded-2xl bg-green-100/70 dark:bg-slate-900 animate-pulse" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="h-64 rounded-2xl bg-white dark:bg-slate-900 animate-pulse" />
             <div className="h-64 rounded-2xl bg-white dark:bg-slate-900 animate-pulse" />
@@ -140,7 +140,7 @@ export default function DashboardPage() {
     return (
       <div>
         <MobileDashboardHero {...mobileHeroProps} />
-        <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-3 pt-6 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-6">
+        <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F4F8F4] dark:bg-slate-950 px-3 pt-6 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-6">
           <div className="mx-auto max-w-xl rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/50 p-6 text-center">
             <p className="text-sm text-rose-700 dark:text-rose-300">
               Không tải được dữ liệu: {error.message}
@@ -193,7 +193,7 @@ export default function DashboardPage() {
       <MobileDashboardHero {...mobileHeroProps} />
 
       {/* Main Content Sheet (overlaps cleanly on mobile with rounded-t-3xl; fluid flat on desktop) */}
-      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-3 pt-4 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-5">
+      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F4F8F4] dark:bg-slate-950 px-3 pt-4 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-5">
         <div className="md:hidden">
           <OfflineBanner />
         </div>
@@ -254,7 +254,7 @@ export default function DashboardPage() {
               {/* Hero Total Balance (Desktop only) + Income vs Expense Column */}
               <div className="md:col-span-5 space-y-4">
                 {/* Desktop Hero Total Balance Card */}
-                <section className="hidden md:block relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7] p-5 text-white shadow-[0_12px_28px_-8px_rgba(0,149,255,0.45)]">
+                <section className="hidden md:block relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#228B22] via-[#2E9B3A] to-[#1A6E1A] p-5 text-white shadow-[0_12px_28px_-8px_rgba(34,139,34,0.45)] dark:from-[#191A1C] dark:via-[#131315] dark:to-[#0E0E10] dark:shadow-none dark:ring-1 dark:ring-white/10">
                 {coverImageSrc && (
                   <>
                     <img
@@ -267,10 +267,10 @@ export default function DashboardPage() {
                   </>
                 )}
                 <div className="pointer-events-none absolute -right-8 -top-8 z-0 w-32 h-32 rounded-full bg-white/15 blur-xl" />
-                <div className="pointer-events-none absolute -left-10 -bottom-10 z-0 w-28 h-28 rounded-full bg-sky-300/20 blur-xl" />
+                <div className="pointer-events-none absolute -left-10 -bottom-10 z-0 w-28 h-28 rounded-full bg-green-300/20 dark:bg-white/5 blur-xl" />
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-sky-100 flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-green-100 dark:text-slate-400 flex items-center gap-1.5">
                     <Wallet className="w-3.5 h-3.5" />
                     Tổng số dư khả dụng
                   </span>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                <div className="relative z-10 mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs text-sky-50">
+                <div className="relative z-10 mt-4 pt-3 border-t border-white/15 dark:border-white/10 flex items-center justify-between gap-2 text-xs text-green-50 dark:text-slate-400">
                   <span>{accounts.length} tài khoản đang theo dõi</span>
                   <span className="font-semibold bg-white/15 px-2 py-0.5 rounded-full">
                     Tiết kiệm: {cashflow.savingsRate ?? 0}%
@@ -313,7 +313,7 @@ export default function DashboardPage() {
                   </h2>
                   <Link
                     to="/bao-cao"
-                    className="text-xs font-semibold text-[#0095FF] hover:underline shrink-0 ml-auto"
+                    className="text-xs font-semibold text-[#228B22] hover:underline shrink-0 ml-auto"
                   >
                     Chi tiết
                   </Link>
@@ -326,13 +326,13 @@ export default function DashboardPage() {
                         dataKey="name"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: '#64748B' }}
+                        tick={{ fontSize: 12, fill: '#75757C' }}
                       />
                       <Tooltip
                         formatter={(val) => formatVND(val)}
                         contentStyle={{
                           borderRadius: '12px',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #E4E4E7',
                           fontSize: '12px',
                         }}
                       />
@@ -366,7 +366,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="pt-2 border-t border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-between">
                     <span className="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                      <ArrowLeftRight className="w-3.5 h-3.5 text-[#0095FF]" />
+                      <ArrowLeftRight className="w-3.5 h-3.5 text-[#228B22]" />
                       Chênh lệch
                     </span>
                     <span
@@ -413,13 +413,13 @@ export default function DashboardPage() {
                   So sánh trực quan dòng tiền thu & chi
                 </p>
               </div>
-              <div className="inline-flex rounded-xl bg-[#F3F8FC] dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700">
+              <div className="inline-flex rounded-xl bg-[#F4F8F4] dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700">
                 <button
                   type="button"
                   onClick={() => setOverviewRange('week')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                     overviewRange === 'week'
-                      ? 'bg-[#0095FF] text-white shadow-sm'
+                      ? 'bg-[#228B22] text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                   }`}
                 >
@@ -430,7 +430,7 @@ export default function DashboardPage() {
                   onClick={() => setOverviewRange('month')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                     overviewRange === 'month'
-                      ? 'bg-[#0095FF] text-white shadow-sm'
+                      ? 'bg-[#228B22] text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                   }`}
                 >
@@ -443,19 +443,19 @@ export default function DashboardPage() {
               <div className="h-56 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={seriesData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barGap={4}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" strokeOpacity={0.6} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E4E7" strokeOpacity={0.6} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#75757C' }} />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 11, fill: '#75757C' }}
                       tickFormatter={(v) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
                     />
                     <Tooltip
                       formatter={(val, name) => [formatVND(val), name === 'income' ? 'Thu nhập' : 'Chi tiêu']}
                       contentStyle={{
                         borderRadius: '12px',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #E4E4E7',
                         fontSize: '12px',
                       }}
                     />
@@ -514,7 +514,7 @@ export default function DashboardPage() {
                         </p>
                         {tx.account?.name && (
                           <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#0095FF]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#228B22]" />
                             <span className="max-w-[100px] truncate">{tx.account.name}</span>
                           </span>
                         )}
@@ -534,7 +534,7 @@ export default function DashboardPage() {
               <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                 Danh sách ví ({accounts.length})
               </h2>
-              <Link to="/vi-tien" className="text-xs font-semibold text-[#0095FF] hover:underline">
+              <Link to="/vi-tien" className="text-xs font-semibold text-[#228B22] hover:underline">
                 Quản lý
               </Link>
             </div>
@@ -545,7 +545,7 @@ export default function DashboardPage() {
                 onClick={() => setAccountTab('all')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                   accountTab === 'all'
-                    ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60 dark:text-sky-300'
+                    ? 'bg-[#EAF6EB] text-[#228B22] dark:bg-[#1B2A1C]/70 dark:text-[#78C67E]'
                     : 'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'
                 }`}
               >
@@ -556,7 +556,7 @@ export default function DashboardPage() {
                 onClick={() => setAccountTab('active')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                   accountTab === 'active'
-                    ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60 dark:text-sky-300'
+                    ? 'bg-[#EAF6EB] text-[#228B22] dark:bg-[#1B2A1C]/70 dark:text-[#78C67E]'
                     : 'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'
                 }`}
               >
@@ -569,7 +569,7 @@ export default function DashboardPage() {
                 {filteredAccounts.map((account) => (
                   <li
                     key={account.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-[#F8FCFF] dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 px-3 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-[#F9FCF9] dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <WalletIcon type={account.type || account.name} size="sm" />
@@ -718,9 +718,9 @@ export default function DashboardPage() {
                       </span>
                       <span className="text-slate-500 shrink-0 font-medium">{percent}%</span>
                     </div>
-                    <div className="h-2.5 rounded-full bg-[#E6F4FF] dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#EAF6EB] dark:bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#0095FF] to-[#10B981]"
+                        className="h-full rounded-full bg-gradient-to-r from-[#228B22] to-[#10B981]"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
@@ -753,7 +753,7 @@ export default function DashboardPage() {
                   </div>
                   <span
                     className="h-2.5 w-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: event.color ?? '#0095FF' }}
+                    style={{ backgroundColor: event.color ?? '#228B22' }}
                   />
                 </li>
               ))}
@@ -783,7 +783,7 @@ function MobileDashboardHero({
   const { online, pending, syncing } = useSyncStatus();
 
   return (
-    <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
+    <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#1E7B1E] via-[#25902A] to-[#3FA34D] dark:from-[#0A0A0B] dark:via-[#0D0D0F] dark:to-[#0A0A0B] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
       {coverImageSrc && (
         <>
           <img
@@ -796,7 +796,7 @@ function MobileDashboardHero({
         </>
       )}
       <div className="pointer-events-none absolute -right-10 -top-10 z-0 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
-      <div className="pointer-events-none absolute -left-8 bottom-0 z-0 w-28 h-28 rounded-full bg-cyan-200/20 blur-xl" />
+      <div className="pointer-events-none absolute -left-8 bottom-0 z-0 w-28 h-28 rounded-full bg-green-200/20 dark:bg-white/5 blur-xl" />
 
       {/* Top Row: Avatar + Two-line Greeting on Left, Action Controls on Right */}
       <div className="relative z-10 flex items-center justify-between gap-2">
@@ -933,7 +933,7 @@ function BreakdownDonutCard({ title, subtitle, items, emptyLabel, hideBalance })
           <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">{title}</h2>
           <p className="text-[11px] text-slate-400">{subtitle}</p>
         </div>
-        <Link to="/bao-cao" className="text-xs font-semibold text-[#0095FF] hover:underline">
+        <Link to="/bao-cao" className="text-xs font-semibold text-[#228B22] hover:underline">
           Phân tích
         </Link>
       </div>
@@ -960,7 +960,7 @@ function BreakdownDonutCard({ title, subtitle, items, emptyLabel, hideBalance })
                   formatter={(val) => (hideBalance ? '••••••' : formatVND(val))}
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #E4E4E7',
                     fontSize: '12px',
                   }}
                 />
@@ -998,12 +998,12 @@ function SectionTitle({ title, count, to, icon: Icon }) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-        {Icon && <Icon className="w-4 h-4 text-[#0095FF]" />}
+        {Icon && <Icon className="w-4 h-4 text-[#228B22]" />}
         <span>{title}</span>
         <span className="text-xs text-slate-400 font-normal">({count})</span>
       </h2>
       {to && (
-        <Link to={to} className="text-xs font-semibold text-[#0095FF] hover:underline">
+        <Link to={to} className="text-xs font-semibold text-[#228B22] hover:underline">
           Xem tất cả
         </Link>
       )}

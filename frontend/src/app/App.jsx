@@ -176,7 +176,7 @@ export default function App() {
   const subPageTitle = PAGE_TITLES[location.pathname] || 'Life Manager';
 
   return (
-    <div className="min-h-screen bg-[#F3F8FC] dark:bg-slate-950 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#F4F8F4] dark:bg-slate-950 flex flex-col md:flex-row">
       {/* Desktop Sidebar (>= 768px) — Lucian UX/UI #417 */}
       {isDesktop && (
         <CollapsibleSidebar
@@ -240,7 +240,7 @@ export default function App() {
         }`}
       >
         {!isMobileDashboard && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#E6F4FF]/70 via-[#F2F9FF]/40 to-transparent dark:from-sky-950/20 dark:via-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#EAF6EB]/70 via-[#F2F9F2]/40 to-transparent dark:from-white/[0.03] dark:via-transparent" />
         )}
         <main
           className={
@@ -264,7 +264,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation (< 768px) */}
       {!isDesktop && (
-        <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-40 pb-safe shadow-[0_-4px_20px_-6px_rgba(14,165,233,0.12)]">
+        <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-40 pb-safe shadow-[0_-4px_20px_-6px_rgba(46,155,58,0.12)]">
           <div className="grid grid-cols-5 items-end py-1.5">
             {MOBILE_LEFT_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -275,7 +275,7 @@ export default function App() {
                   end={tab.end}
                   className={({ isActive }) =>
                     `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-                      isActive ? 'text-[#0095FF] dark:text-sky-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+                      isActive ? 'text-[#228B22] dark:text-[#6FBF73] font-semibold' : 'text-slate-500 dark:text-slate-400'
                     }`
                   }
                 >
@@ -289,11 +289,11 @@ export default function App() {
               <Link
                 to="/giao-dich?new=1"
                 aria-label="Ghi chép nhanh"
-                className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0095FF] to-[#0EA5E9] text-white shadow-lg shadow-[#0095FF]/35 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 active:scale-95 transition-transform"
+                className="w-11 h-11 rounded-full bg-gradient-to-br from-[#228B22] to-[#2E9B3A] text-white shadow-lg shadow-[#228B22]/35 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 active:scale-95 transition-transform"
               >
                 <Plus className="w-6 h-6 stroke-[2.5]" />
               </Link>
-              <span className="text-[10px] font-medium text-[#0095FF] dark:text-sky-400 mt-0.5">
+              <span className="text-[10px] font-medium text-[#228B22] dark:text-[#6FBF73] mt-0.5">
                 Ghi chép
               </span>
             </div>
@@ -305,7 +305,7 @@ export default function App() {
                   to={MOBILE_RIGHT_TAB.to}
                   className={({ isActive }) =>
                     `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-                      isActive ? 'text-[#0095FF] dark:text-sky-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+                      isActive ? 'text-[#228B22] dark:text-[#6FBF73] font-semibold' : 'text-slate-500 dark:text-slate-400'
                     }`
                   }
                 >
@@ -320,7 +320,7 @@ export default function App() {
               onClick={() => setDrawerOpen(true)}
               className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
                 drawerOpen || !MOBILE_TAB_PATHS.has(location.pathname)
-                  ? 'text-[#0095FF] dark:text-sky-400 font-semibold'
+                  ? 'text-[#228B22] dark:text-[#6FBF73] font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
@@ -345,7 +345,7 @@ export default function App() {
                 {avatarSrc ? (
                   <img src={avatarSrc} alt="Avatar" className="w-9 h-9 rounded-full object-cover" />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 dark:bg-[#1D2B1E] dark:text-[#78C67E] flex items-center justify-center font-bold">
                     {userInitial}
                   </div>
                 )}
@@ -383,7 +383,7 @@ export default function App() {
                           className={({ isActive }) =>
                             `text-sm rounded-lg px-3 py-2.5 flex items-center justify-between gap-2 ${
                               isActive
-                                ? 'bg-primary-50 text-primary-700 font-medium dark:bg-primary-700/20 dark:text-blue-300'
+                                ? 'bg-primary-50 text-primary-700 font-medium dark:bg-primary-700/20 dark:text-[#78C67E]'
                                 : 'text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800'
                             }`
                           }

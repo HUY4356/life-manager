@@ -146,7 +146,7 @@ export default function ReportsPage() {
             </div>
             <div className="card">
               <p className="text-xs text-slate-500">Chênh lệch ròng</p>
-              <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">
+              <p className="text-lg sm:text-xl font-bold text-[#228B22] mt-1">
                 {formatVND(overview?.cashflow?.net)}
               </p>
             </div>
@@ -168,10 +168,10 @@ export default function ReportsPage() {
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={cashflow.series}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" strokeOpacity={0.6} />
-                      <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                      <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E4E7" strokeOpacity={0.6} />
+                      <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#75757C' }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#75757C' }} />
+                      <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E4E4E7', fontSize: '12px' }} />
                       <Legend />
                       <Bar dataKey="income" name="Thu nhập" fill="#10B981" radius={[6, 6, 0, 0]} />
                       <Bar dataKey="expense" name="Chi tiêu" fill="#F43F5E" radius={[6, 6, 0, 0]} />
@@ -206,7 +206,7 @@ export default function ReportsPage() {
                             />
                           ))}
                         </Pie>
-                        <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                        <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E4E4E7', fontSize: '12px' }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -247,7 +247,7 @@ export default function ReportsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(byAccount?.accounts ?? []).map((a) => (
-                    <tr key={a.accountId} className="hover:bg-[#F8FCFF] dark:hover:bg-slate-800/40">
+                    <tr key={a.accountId} className="hover:bg-[#F9FCF9] dark:hover:bg-slate-800/40">
                       <td className="py-2.5 font-semibold text-slate-800 dark:text-slate-100">{a.name}</td>
                       <td className="py-2.5 text-right font-medium text-emerald-600">{formatVND(a.income, a.currency)}</td>
                       <td className="py-2.5 text-right font-medium text-rose-500">{formatVND(a.expense, a.currency)}</td>

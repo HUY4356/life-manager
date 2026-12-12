@@ -166,8 +166,8 @@ export default function AccountsPage() {
 
       {/* Summary */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7] p-5 text-white shadow-[0_10px_24px_-8px_rgba(0,149,255,0.45)]">
-          <p className="text-xs font-medium text-sky-100">Tổng số dư các ví</p>
+        <div className="rounded-2xl bg-gradient-to-br from-[#228B22] via-[#2E9B3A] to-[#1A6E1A] p-5 text-white shadow-[0_10px_24px_-8px_rgba(34,139,34,0.45)]">
+          <p className="text-xs font-medium text-green-100">Tổng số dư các ví</p>
           <p className="text-2xl font-bold mt-1">
             {formatVND(summaryData?.totalBalance ?? 0)}
           </p>
@@ -338,7 +338,7 @@ export default function AccountsPage() {
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, icon: ic }))}
                   className={`w-9 h-9 rounded-lg border text-lg flex items-center justify-center ${
-                    form.icon === ic ? 'border-primary-600 bg-primary-50' : 'border-gray-200'
+                    form.icon === ic ? 'border-primary-600 bg-primary-50 dark:border-[#4CAF50] dark:bg-[#1D2B1E]' : 'border-gray-200 dark:border-slate-700'
                   }`}
                 >
                   {ic}
@@ -478,9 +478,9 @@ export default function AccountsPage() {
                   {formatVND(detailStats.netFlow, detailStats.currency)}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-primary-50 dark:bg-blue-950/40">
+              <div className="p-3 rounded-lg bg-primary-50 dark:bg-primary-700/20">
                 <p className="text-xs text-gray-500">Số dư hiện tại</p>
-                <p className="font-bold text-primary-700 dark:text-blue-300 mt-1">
+                <p className="font-bold text-primary-700 dark:text-[#78C67E] mt-1">
                   {formatVND(detailStats.currentBalance, detailStats.currency)}
                 </p>
               </div>

@@ -122,7 +122,7 @@ export function ThemeToggle({ variant = 'icon', tone = 'default', className = ''
               onClick={(e) => handleSelect(item.id, e)}
               className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-[#6FBF73] shadow-sm'
                   : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'
               }`}
             >

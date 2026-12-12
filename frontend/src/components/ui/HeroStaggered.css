@@ -1,6 +1,6 @@
 /* Lucian UX/UI Prompt #216 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#216 */
 .ux-h216 {
-  --ux-h-page:#F3F8FC;
+  --ux-h-page:#F4F8F4;
   --ux-h-surface:#FFFFFF;
   --ux-h-surface-2:#F5F3EF;
   --ux-h-surface-3:#EAE7E1;
@@ -9,9 +9,9 @@
   --ux-h-ink-3:#8E8A97;
   --ux-h-line:rgba(22,21,27,.09);
   --ux-h-line-2:rgba(22,21,27,.17);
-  --ux-h-accent:#0095FF;
-  --ux-h-accent-2:#38BDF8;
-  --ux-h-accent-soft:rgba(0,149,255,.12);
+  --ux-h-accent:#228B22;
+  --ux-h-accent-2:#4CAF50;
+  --ux-h-accent-soft:rgba(34,139,34,.12);
   --ux-h-accent-ink:#FFFFFF;
   --ux-h-mint:#10B981;
   --ux-h-warn:#D6731E;
@@ -20,32 +20,32 @@
   --ux-h-glass-line:rgba(255,255,255,.85);
   --ux-h-shadow:rgba(40,30,80,.14);
   --ux-h-shadow-strong:rgba(40,30,80,.3);
-  --ux-h-grad:linear-gradient(120deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+  --ux-h-grad:linear-gradient(120deg,#228B22,#2E9B3A 55%,#10B981);
   --ux-h-ease:cubic-bezier(.2,.8,.2,1);
 }
 html.dark .ux-h216,
 .ux-h216[data-theme="dark"] {
-  --ux-h-page:#0f172a;
-  --ux-h-surface:#13141C;
-  --ux-h-surface-2:#1A1B25;
-  --ux-h-surface-3:#252632;
-  --ux-h-ink:#F4F0E8;
-  --ux-h-ink-2:rgba(244,240,232,.68);
-  --ux-h-ink-3:rgba(244,240,232,.42);
+  --ux-h-page:#0A0A0B;
+  --ux-h-surface:#111113;
+  --ux-h-surface-2:#1B1B1D;
+  --ux-h-surface-3:#262628;
+  --ux-h-ink:#F5F5F6;
+  --ux-h-ink-2:rgba(245,245,246,.68);
+  --ux-h-ink-3:rgba(245,245,246,.46);
   --ux-h-line:rgba(255,255,255,.08);
   --ux-h-line-2:rgba(255,255,255,.16);
-  --ux-h-accent:#B7A4FF;
-  --ux-h-accent-2:#7DB4FF;
-  --ux-h-accent-soft:rgba(183,164,255,.15);
-  --ux-h-accent-ink:#0B0C12;
-  --ux-h-mint:#7EE8C0;
+  --ux-h-accent:#4CAF50;
+  --ux-h-accent-2:#3E9E48;
+  --ux-h-accent-soft:rgba(76,175,80,.15);
+  --ux-h-accent-ink:#0A0A0B;
+  --ux-h-mint:#5BBF63;
   --ux-h-warn:#FFB26B;
   --ux-h-danger:#FF7D8C;
   --ux-h-glass:rgba(255,255,255,.07);
   --ux-h-glass-line:rgba(255,255,255,.18);
   --ux-h-shadow:rgba(0,0,0,.45);
   --ux-h-shadow-strong:rgba(0,0,0,.72);
-  --ux-h-grad:linear-gradient(120deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+  --ux-h-grad:linear-gradient(120deg,#4CAF50,#3E9E48 55%,#5BBF63);
 }
 .ux-h216,
 .ux-h216 *,

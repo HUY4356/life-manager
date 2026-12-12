@@ -2,27 +2,27 @@
 
 :root {
   color-scheme: light;
-  --ux-page: #F3F8FC;
+  --ux-page: #F4F8F4;
   --ux-surface: #FFFFFF;
-  --ux-surface-2: #E6F4FF;
-  --ux-surface-3: #DCEEFF;
-  --ux-ink: #0F172A;
-  --ux-ink-2: #475569;
-  --ux-ink-3: #64748B;
-  --ux-line: rgba(15, 23, 42, 0.08);
-  --ux-line-2: rgba(15, 23, 42, 0.16);
-  --ux-accent: #0095FF;
-  --ux-accent-2: #0EA5E9;
-  --ux-accent-soft: rgba(0, 149, 255, 0.12);
+  --ux-surface-2: #EAF6EB;
+  --ux-surface-3: #D8EFDA;
+  --ux-ink: #17181A;
+  --ux-ink-2: #4B4B52;
+  --ux-ink-3: #6E6E76;
+  --ux-line: rgba(24, 25, 28, 0.08);
+  --ux-line-2: rgba(24, 25, 28, 0.16);
+  --ux-accent: #228B22;
+  --ux-accent-2: #2E9B3A;
+  --ux-accent-soft: rgba(34, 139, 34, 0.12);
   --ux-accent-ink: #FFFFFF;
   --ux-mint: #10B981;
   --ux-warn: #F59E0B;
   --ux-danger: #F43F5E;
   --ux-glass: rgba(255, 255, 255, 0.65);
   --ux-glass-line: rgba(255, 255, 255, 0.85);
-  --ux-shadow: rgba(14, 165, 233, 0.12);
+  --ux-shadow: rgba(46, 155, 58, 0.12);
   --ux-shadow-strong: rgba(15, 23, 42, 0.22);
-  --ux-grad: linear-gradient(120deg, #0095FF, #0EA5E9 55%, #10B981);
+  --ux-grad: linear-gradient(120deg, #228B22, #2E9B3A 55%, #10B981);
   --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
@@ -30,19 +30,19 @@
 :root[data-theme="dark"],
 html.dark {
   color-scheme: dark;
-  --ux-page: #020617;
-  --ux-surface: #0F172A;
-  --ux-surface-2: #1E293B;
-  --ux-surface-3: #334155;
-  --ux-ink: #F1F5F9;
-  --ux-ink-2: rgba(241, 245, 249, 0.72);
-  --ux-ink-3: rgba(241, 245, 249, 0.5);
+  --ux-page: #0A0A0B;
+  --ux-surface: #111113;
+  --ux-surface-2: #1B1B1D;
+  --ux-surface-3: #262628;
+  --ux-ink: #F5F5F6;
+  --ux-ink-2: rgba(245, 245, 246, 0.72);
+  --ux-ink-3: rgba(245, 245, 246, 0.5);
   --ux-line: rgba(255, 255, 255, 0.08);
   --ux-line-2: rgba(255, 255, 255, 0.16);
-  --ux-accent: #38BDF8;
-  --ux-accent-2: #0EA5E9;
-  --ux-accent-soft: rgba(56, 189, 248, 0.16);
-  --ux-accent-ink: #0F172A;
+  --ux-accent: #4CAF50;
+  --ux-accent-2: #3E9E48;
+  --ux-accent-soft: rgba(76, 175, 80, 0.16);
+  --ux-accent-ink: #111113;
   --ux-mint: #34D399;
   --ux-warn: #FBBF24;
   --ux-danger: #FB7185;
@@ -50,7 +50,7 @@ html.dark {
   --ux-glass-line: rgba(255, 255, 255, 0.18);
   --ux-shadow: rgba(0, 0, 0, 0.45);
   --ux-shadow-strong: rgba(0, 0, 0, 0.72);
-  --ux-grad: linear-gradient(120deg, #38BDF8, #0EA5E9 55%, #34D399);
+  --ux-grad: linear-gradient(120deg, #4CAF50, #2E9B3A 55%, #34D399);
 }
 
 /* Disable default cross-fade so the circular clip-path reveals sharply */

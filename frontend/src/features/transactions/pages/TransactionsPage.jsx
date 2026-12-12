@@ -354,7 +354,7 @@ export default function TransactionsPage() {
             onClick={() => setTab(val)}
             className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               tab === val
-                ? 'bg-[#0095FF] text-white shadow-sm'
+                ? 'bg-[#228B22] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
@@ -368,7 +368,7 @@ export default function TransactionsPage() {
         <>
           <div className="card">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-              <Filter className="w-3.5 h-3.5 text-[#0095FF]" />
+              <Filter className="w-3.5 h-3.5 text-[#228B22]" />
               Bộ lọc
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -454,7 +454,7 @@ export default function TransactionsPage() {
                           {tx.note && <p className="text-xs text-slate-500 truncate">{tx.note}</p>}
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
                             <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#0095FF]" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#228B22]" />
                               {tx.account?.name}
                             </span>
                             <span>· {formatDateTime(tx.occurredAt)}</span>
@@ -497,7 +497,7 @@ export default function TransactionsPage() {
               {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-[#F3F8FC] dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                  <thead className="bg-[#F4F8F4] dark:bg-slate-800/60 text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3">Thời gian</th>
                       <th className="px-4 py-3">Danh mục & Ghi chú</th>
@@ -513,7 +513,7 @@ export default function TransactionsPage() {
                       return (
                         <tr
                           key={tx.id}
-                          className="hover:bg-[#F8FCFF] dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-[#F9FCF9] dark:hover:bg-slate-800/40 transition-colors"
                         >
                           <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
                             {formatDateTime(tx.occurredAt)}
@@ -538,7 +538,7 @@ export default function TransactionsPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3F8FC] dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F8F4] dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                               <WalletIcon type={tx.account?.type || tx.account?.name} size="xs" />
                               {tx.account?.name}
                             </span>
@@ -554,7 +554,7 @@ export default function TransactionsPage() {
                                 href={resolveAssetUrl(tx.receiptImageUrl)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs text-[#0095FF] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs text-[#228B22] hover:underline"
                               >
                                 <ImageIcon className="w-3.5 h-3.5" /> Ảnh
                               </a>
@@ -572,7 +572,7 @@ export default function TransactionsPage() {
                             <button
                               type="button"
                               onClick={() => openEditTx(tx)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#0095FF] hover:bg-[#E6F4FF]"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#228B22] hover:bg-[#EAF6EB]"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -653,7 +653,7 @@ export default function TransactionsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-bold text-[#0095FF]">{formatVND(tr.amount)}</span>
+                    <span className="font-bold text-[#228B22]">{formatVND(tr.amount)}</span>
                     <button
                       type="button"
                       onClick={() => deleteTransferMut.mutate(tr.id)}
@@ -676,7 +676,7 @@ export default function TransactionsPage() {
         hideHeader
         noPadding
         size="md"
-        panelClassName="bg-[#F3F8FC] dark:bg-slate-950"
+        panelClassName="bg-[#F4F8F4] dark:bg-slate-950"
       >
         <form
           onSubmit={(e) => {
@@ -695,7 +695,7 @@ export default function TransactionsPage() {
           className="flex flex-col max-h-[90vh]"
         >
           {/* Sky-Blue Gradient Top Header */}
-          <div className="bg-gradient-to-b from-[#D9F0FF] via-[#E8F6FF] to-[#F3F8FC] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 px-4 pt-3.5 pb-3 flex items-center justify-between relative shrink-0">
+          <div className="bg-gradient-to-b from-[#DFF2E0] via-[#EDF8EE] to-[#F4F8F4] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 px-4 pt-3.5 pb-3 flex items-center justify-between relative shrink-0">
             <button
               type="button"
               onClick={() => setTxModalOpen(false)}
@@ -709,10 +709,10 @@ export default function TransactionsPage() {
               <button
                 type="button"
                 onClick={() => setTypeMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-[#7DD3FC] dark:border-sky-700 text-sm font-bold text-slate-900 dark:text-slate-100 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-[#A6DBAE] dark:border-[#2F5A33] text-sm font-bold text-slate-900 dark:text-slate-100 shadow-sm"
               >
                 <span>{txForm.type === 'INCOME' ? 'Thu tiền' : 'Chi tiền'}</span>
-                <ChevronDown className="w-4 h-4 text-[#0095FF]" />
+                <ChevronDown className="w-4 h-4 text-[#228B22]" />
               </button>
 
               {typeMenuOpen && (
@@ -725,7 +725,7 @@ export default function TransactionsPage() {
                     }}
                     className={`w-full text-left px-4 py-2 text-sm font-semibold flex items-center justify-between ${
                       txForm.type === 'EXPENSE'
-                        ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60'
+                        ? 'bg-[#EAF6EB] text-[#228B22] dark:bg-[#1B2A1C]/70'
                         : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -740,7 +740,7 @@ export default function TransactionsPage() {
                     }}
                     className={`w-full text-left px-4 py-2 text-sm font-semibold flex items-center justify-between ${
                       txForm.type === 'INCOME'
-                        ? 'bg-[#E6F4FF] text-[#0095FF] dark:bg-sky-950/60'
+                        ? 'bg-[#EAF6EB] text-[#228B22] dark:bg-[#1B2A1C]/70'
                         : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -755,7 +755,7 @@ export default function TransactionsPage() {
                         setTxModalOpen(false);
                         openTransfer();
                       }}
-                      className="w-full text-left px-4 py-2 text-sm font-semibold text-[#0095FF] hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800 mt-1 pt-2 flex items-center justify-between"
+                      className="w-full text-left px-4 py-2 text-sm font-semibold text-[#228B22] hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800 mt-1 pt-2 flex items-center justify-between"
                     >
                       <span>Chuyển tiền</span>
                       <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -779,7 +779,7 @@ export default function TransactionsPage() {
           {/* Scrollable Body */}
           <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
             {/* Amount Card */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-4 text-center shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-4 text-center shadow-[0_2px_10px_-3px_rgba(46,155,58,0.08)]">
               <label htmlFor="tx-amount-input" className="block text-xs font-medium text-slate-400 mb-1">
                 Số tiền
               </label>
@@ -814,7 +814,7 @@ export default function TransactionsPage() {
             </div>
 
             {/* Category Selector + Frequently Used 4-col Grid Card */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(46,155,58,0.08)]">
               <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
@@ -842,7 +842,7 @@ export default function TransactionsPage() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="inline-flex items-center gap-0.5 text-sm font-semibold text-[#0095FF] hover:text-[#0284C7] shrink-0"
+                  className="inline-flex items-center gap-0.5 text-sm font-semibold text-[#228B22] hover:text-[#1A6E1A] shrink-0"
                 >
                   <span>Tất cả</span>
                   <ChevronRight className="w-4 h-4" />
@@ -879,8 +879,8 @@ export default function TransactionsPage() {
                           }
                           className={`flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all text-center ${
                             active
-                              ? 'bg-[#E6F4FF] ring-2 ring-[#0095FF] dark:bg-sky-950/60'
-                              : 'hover:bg-[#F8FCFF] dark:hover:bg-slate-800/70'
+                              ? 'bg-[#EAF6EB] ring-2 ring-[#228B22] dark:bg-[#1B2A1C]/70'
+                              : 'hover:bg-[#F9FCF9] dark:hover:bg-slate-800/70'
                           }`}
                         >
                           <CategoryIcon
@@ -898,12 +898,12 @@ export default function TransactionsPage() {
                     <Link
                       to="/danh-muc"
                       onClick={() => setTxModalOpen(false)}
-                      className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-[#E6F4FF]/60 dark:hover:bg-slate-800/70 transition-colors text-center"
+                      className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-[#EAF6EB]/60 dark:hover:bg-slate-800/70 transition-colors text-center"
                     >
-                      <span className="w-11 h-11 rounded-2xl bg-[#E6F4FF] dark:bg-sky-950/60 text-[#0095FF] flex items-center justify-center">
+                      <span className="w-11 h-11 rounded-2xl bg-[#EAF6EB] dark:bg-[#1B2A1C]/70 text-[#228B22] flex items-center justify-center">
                         <Pencil className="w-5 h-5" />
                       </span>
-                      <span className="text-[11px] font-semibold text-[#0095FF]">Chỉnh sửa</span>
+                      <span className="text-[11px] font-semibold text-[#228B22]">Chỉnh sửa</span>
                     </Link>
                   </div>
                 )}
@@ -911,7 +911,7 @@ export default function TransactionsPage() {
             </div>
 
             {/* Clean Icon-Prefixed Wallet / Date / Note Card */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 shadow-[0_2px_10px_-3px_rgba(46,155,58,0.08)]">
               {/* Wallet row */}
               <div className="px-4 py-3 flex items-center gap-3">
                 <WalletIcon
@@ -963,11 +963,11 @@ export default function TransactionsPage() {
             </div>
 
             {/* Expandable Extra Details Card (Event + Receipt) */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(14,165,233,0.08)]">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-[0_2px_10px_-3px_rgba(46,155,58,0.08)]">
               <button
                 type="button"
                 onClick={() => setExtraExpanded((prev) => !prev)}
-                className="w-full py-3 px-4 text-center text-sm font-semibold text-[#0095FF] hover:bg-[#F8FCFF] dark:hover:bg-slate-800/50 transition-colors"
+                className="w-full py-3 px-4 text-center text-sm font-semibold text-[#228B22] hover:bg-[#F9FCF9] dark:hover:bg-slate-800/50 transition-colors"
               >
                 {extraExpanded ? 'Ẩn chi tiết' : 'Thêm chi tiết'}
               </button>
@@ -1009,7 +1009,7 @@ export default function TransactionsPage() {
                           href={resolveAssetUrl(txForm.receiptImageUrl)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs font-medium text-[#0095FF] underline"
+                          className="text-xs font-medium text-[#228B22] underline"
                         >
                           Xem ảnh hóa đơn
                         </a>
@@ -1022,11 +1022,11 @@ export default function TransactionsPage() {
           </div>
 
           {/* Bottom Full-Width Primary CTA */}
-          <div className="p-4 pt-2 bg-[#F3F8FC] dark:bg-slate-950 border-t border-slate-200/60 dark:border-slate-800 shrink-0 pb-safe">
+          <div className="p-4 pt-2 bg-[#F4F8F4] dark:bg-slate-950 border-t border-slate-200/60 dark:border-slate-800 shrink-0 pb-safe">
             <button
               type="submit"
               disabled={saveTxMut.isPending}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] hover:brightness-105 text-white font-bold text-base shadow-lg shadow-[#0095FF]/30 disabled:opacity-50 transition-all cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#228B22] to-[#2E9B3A] hover:brightness-105 text-white font-bold text-base shadow-lg shadow-[#228B22]/30 disabled:opacity-50 transition-all cursor-pointer"
             >
               {saveTxMut.isPending ? 'Đang lưu...' : 'Lưu lại'}
             </button>

@@ -36,7 +36,7 @@ function applyDom(resolved) {
   root.setAttribute('data-theme', isDark ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', isDark ? '#0f172a' : '#0095FF');
+    meta.setAttribute('content', isDark ? '#0A0A0B' : '#228B22');
   }
 }
 

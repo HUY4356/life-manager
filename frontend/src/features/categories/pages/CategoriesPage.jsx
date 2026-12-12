@@ -108,7 +108,7 @@ export default function CategoriesPage() {
             onClick={() => setType(val)}
             className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               type === val
-                ? 'bg-[#0095FF] text-white shadow-sm'
+                ? 'bg-[#228B22] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
@@ -166,11 +166,11 @@ export default function CategoriesPage() {
               </div>
 
               {cat.children?.length > 0 && (
-                <div className="pl-4 border-l-2 border-sky-100 dark:border-slate-800 space-y-2">
+                <div className="pl-4 border-l-2 border-green-100 dark:border-slate-800 space-y-2">
                   {cat.children.map((child) => (
                     <div
                       key={child.id}
-                      className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#F8FCFF] dark:bg-slate-800/60 text-sm border border-slate-100 dark:border-slate-800"
+                      className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#F9FCF9] dark:bg-slate-800/60 text-sm border border-slate-100 dark:border-slate-800"
                     >
                       <span className="flex items-center gap-2.5 truncate">
                         <CategoryIcon category={child} size="xs" />
@@ -180,7 +180,7 @@ export default function CategoriesPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(child)}
-                          className="p-1 text-slate-400 hover:text-[#0095FF]"
+                          className="p-1 text-slate-400 hover:text-[#228B22]"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -235,7 +235,7 @@ export default function CategoriesPage() {
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, icon: ic }))}
                   className={`w-9 h-9 rounded-lg border text-lg flex items-center justify-center ${
-                    form.icon === ic ? 'border-primary-600 bg-primary-50' : 'border-gray-200'
+                    form.icon === ic ? 'border-primary-600 bg-primary-50 dark:border-[#4CAF50] dark:bg-[#1D2B1E]' : 'border-gray-200 dark:border-slate-700'
                   }`}
                 >
                   {ic}

@@ -173,9 +173,9 @@ export default function SavingsPage() {
                     <span>Đã tích lũy: <strong>{formatVND(g.currentAmount)}</strong></span>
                     <span className="text-slate-500">Mục tiêu: {formatVND(g.targetAmount)}</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[#E6F4FF] dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[#EAF6EB] dark:bg-slate-800 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#0095FF] to-[#10B981]'}`}
+                      className={`h-full rounded-full ${g.isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#228B22] to-[#10B981]'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

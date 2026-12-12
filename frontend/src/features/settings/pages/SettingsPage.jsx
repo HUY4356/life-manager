@@ -261,7 +261,7 @@ export default function SettingsPage() {
               onClick={() => setTab(t.id)}
               className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
                 active
-                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-blue-400 dark:bg-slate-900'
+                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-[#6FBF73] dark:bg-slate-900'
                   : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-slate-400'
               }`}
             >
@@ -277,7 +277,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <section className="card flex flex-col items-center overflow-hidden p-0 text-center">
             {/* Ảnh bìa làm nền phía sau ảnh đại diện */}
-            <div className="relative h-36 sm:h-44 w-full bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7]">
+            <div className="relative h-36 sm:h-44 w-full bg-gradient-to-br from-[#228B22] via-[#2E9B3A] to-[#1A6E1A] dark:from-[#1A1B1D] dark:via-[#121214] dark:to-[#0D0D0F]">
               {coverImageSrc ? (
                 <img
                   src={coverImageSrc}
@@ -337,7 +337,7 @@ export default function SettingsPage() {
                     className="w-24 h-24 rounded-full object-cover border-4 border-white dark:border-slate-800 shadow-lg"
                   />
                 ) : (
-                  <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-3xl font-bold border-4 border-white dark:border-slate-800 shadow-lg">
+                  <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 dark:bg-[#1D2B1E] dark:text-[#78C67E] flex items-center justify-center text-3xl font-bold border-4 border-white dark:border-slate-800 shadow-lg">
                     {(me?.name || me?.email || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -632,7 +632,7 @@ export default function SettingsPage() {
       {!isStandalone && tab !== 'activity' && (
         <div className="hidden md:flex card flex-row items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-blue-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-700/20 dark:text-[#78C67E] flex items-center justify-center shrink-0">
               <MonitorSmartphone className="w-5 h-5" />
             </div>
             <div>

@@ -366,7 +366,7 @@ export default function EventsPage() {
                 onClick={() => setView(v)}
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                   view === v
-                    ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-[#6FBF73] shadow-sm'
                     : 'text-gray-600 dark:text-slate-400'
                 }`}
               >

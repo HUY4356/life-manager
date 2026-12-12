@@ -161,7 +161,7 @@ export default function DebtsPage() {
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Nợ ròng</p>
-          <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
+          <p className="text-lg sm:text-xl font-bold text-[#228B22] mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Quá hạn / Sắp đến hạn</p>
@@ -322,7 +322,7 @@ export default function DebtsPage() {
                 onClick={() => setForm((f) => ({ ...f, type: val }))}
                 className={`py-2 rounded-lg text-sm font-semibold border ${
                   form.type === val
-                    ? 'bg-primary-50 border-primary-400 text-primary-700'
+                    ? 'bg-primary-50 border-primary-400 text-primary-700 dark:bg-[#1D2B1E] dark:border-[#3E9E48] dark:text-[#78C67E]'
                     : 'border-gray-200 text-gray-500'
                 }`}
               >

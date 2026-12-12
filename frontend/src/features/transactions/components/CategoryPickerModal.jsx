@@ -78,7 +78,7 @@ export function CategoryPickerModal({
       hideHeader
       noPadding
       size="md"
-      panelClassName="bg-[#F8FCFF] dark:bg-slate-950"
+      panelClassName="bg-[#F9FCF9] dark:bg-slate-950"
     >
       <div className="flex flex-col max-h-[88vh]">
         {/* Header bar */}
@@ -121,13 +121,13 @@ export function CategoryPickerModal({
                   onClick={() => onChangeType(val)}
                   className={`py-2.5 text-sm font-semibold relative transition-colors ${
                     active
-                      ? 'text-[#0095FF] dark:text-sky-400'
+                      ? 'text-[#228B22] dark:text-[#6FBF73]'
                       : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                   }`}
                 >
                   {label}
                   {active && (
-                    <span className="absolute bottom-0 left-6 right-6 h-0.5 rounded-full bg-[#0095FF]" />
+                    <span className="absolute bottom-0 left-6 right-6 h-0.5 rounded-full bg-[#228B22]" />
                   )}
                 </button>
               );
@@ -143,7 +143,7 @@ export function CategoryPickerModal({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm kiếm theo tên"
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-[#F3F8FC] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0095FF]/30"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-[#F4F8F4] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#228B22]/30"
               />
             </div>
           </div>
@@ -187,7 +187,7 @@ export function CategoryPickerModal({
                   <button
                     type="button"
                     onClick={() => toggleGroup(group.id)}
-                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#F8FCFF] dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
+                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#F9FCF9] dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <CategoryIcon category={group.parent} size="xs" />
@@ -237,8 +237,8 @@ function CategoryTile({ category, selected, isFavorite, onToggleFavorite, onSele
         onClick={onSelect}
         className={`w-full flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all text-center ${
           selected
-            ? 'bg-[#E6F4FF] ring-2 ring-[#0095FF] dark:bg-sky-950/60'
-            : 'hover:bg-[#F3F8FC] dark:hover:bg-slate-800/70'
+            ? 'bg-[#EAF6EB] ring-2 ring-[#228B22] dark:bg-[#1B2A1C]/70'
+            : 'hover:bg-[#F4F8F4] dark:hover:bg-slate-800/70'
         }`}
       >
         <CategoryIcon category={category} size="md" favorite={isFavorite} />
@@ -260,8 +260,8 @@ function CategoryTile({ category, selected, isFavorite, onToggleFavorite, onSele
         <Star
           className={`w-3 h-3 ${
             isFavorite
-              ? 'fill-[#0095FF] text-[#0095FF]'
-              : 'text-slate-300 hover:text-[#0095FF]'
+              ? 'fill-[#228B22] text-[#228B22]'
+              : 'text-slate-300 hover:text-[#228B22]'
           }`}
         />
       </button>

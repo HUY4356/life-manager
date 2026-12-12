@@ -227,7 +227,7 @@ export default function AdminPage() {
               onClick={() => setTab(t.id)}
               className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-t-lg border-b-2 ${
                 tab === t.id
-                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-blue-400 dark:bg-slate-900'
+                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-[#6FBF73] dark:bg-slate-900'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
