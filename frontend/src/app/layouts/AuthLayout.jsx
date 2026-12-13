@@ -3,7 +3,7 @@ import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
 
 export default function AuthLayout({ children, bare = false }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#E6F4FF] via-[#F3F8FC] to-[#F8FCFF] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950 px-4 py-8 relative">
+    <div className="min-h-screen flex items-start sm:items-center justify-center bg-gradient-to-b from-[#E6F4FF] via-[#F3F8FC] to-[#F8FCFF] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950 px-3 sm:px-4 py-4 sm:py-8 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] relative">
       <div className="fixed top-4 right-4 z-10">
         <ThemeToggle className="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm rounded-xl" />
       </div>

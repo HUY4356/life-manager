@@ -193,7 +193,7 @@ export default function App() {
 
       {/* Mobile Compact Back-Navigation Header (< 768px, only on non-dashboard sub-pages) */}
       {!isDesktop && !isMobileDashboard && (
-        <header className="sticky top-0 z-40 min-h-[3.5rem] py-2 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3 flex items-center justify-between gap-2">
+        <header className="sticky top-0 z-40 min-h-[3.75rem] py-2 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <button
               type="button"
@@ -264,8 +264,8 @@ export default function App() {
 
       {/* Mobile Bottom Navigation (< 768px) */}
       {!isDesktop && (
-        <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-40 pb-safe shadow-[0_-4px_20px_-6px_rgba(14,165,233,0.12)]">
-          <div className="grid grid-cols-5 items-end py-1.5">
+        <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl z-40 pb-safe shadow-[0_-6px_24px_-8px_rgba(15,23,42,0.18)]">
+          <div className="grid grid-cols-5 items-end h-[68px] pt-1.5">
             {MOBILE_LEFT_TABS.map((tab) => {
               const Icon = tab.icon;
               return (

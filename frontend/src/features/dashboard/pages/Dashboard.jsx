@@ -194,7 +194,7 @@ export default function DashboardPage() {
       <MobileDashboardHero {...mobileHeroProps} />
 
       {/* Main Content Sheet (overlaps cleanly on mobile with rounded-t-3xl; fluid flat on desktop) */}
-      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-3 pt-4 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-5">
+      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-2.5 pt-3 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-4">
         <div className="md:hidden">
           <OfflineBanner />
         </div>
@@ -232,17 +232,17 @@ export default function DashboardPage() {
         </header>
 
         {/* Mobile Quick Action Row */}
-        <div className="flex md:hidden items-center gap-2 overflow-x-auto pb-1">
-          <Link to="/giao-dich?new=1" className="btn-primary text-xs shrink-0 whitespace-nowrap">
-            <Plus className="w-3.5 h-3.5" />
+        <div className="grid grid-cols-3 md:hidden gap-2 pb-1">
+          <Link to="/giao-dich?new=1" className="btn-primary text-xs min-w-0 px-2">
+            <Plus className="w-4 h-4" />
             Ghi thu/chi
           </Link>
-          <Link to="/lich" className="btn-secondary text-xs shrink-0 whitespace-nowrap">
-            <Calendar className="w-3.5 h-3.5" />
+          <Link to="/lich" className="btn-secondary text-xs min-w-0 px-2">
+            <Calendar className="w-4 h-4" />
             Lịch trình
           </Link>
-          <Link to="/bao-cao" className="btn-secondary text-xs shrink-0 whitespace-nowrap">
-            <BarChart3 className="w-3.5 h-3.5" />
+          <Link to="/bao-cao" className="btn-secondary text-xs min-w-0 px-2">
+            <BarChart3 className="w-4 h-4" />
             Báo cáo
           </Link>
         </div>
@@ -798,7 +798,7 @@ function MobileDashboardHero({
           color: 'transparent',
         }}
       />
-      <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
+      <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-9 px-4">
       {coverImageSrc && (
         <>
           <img
