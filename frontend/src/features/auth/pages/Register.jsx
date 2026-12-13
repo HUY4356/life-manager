@@ -13,7 +13,7 @@ const schema = z.object({
   username: z
     .string()
     .trim()
-    .regex(/^[a-zA-Z0-9_.-]*$/, 'Chỉ gồm chữ, số, _, ., -')
+    .regex(/^[\p{L}\p{N}_.-]*$/u, 'Chỉ gồm chữ, số, _, ., -')
     .max(50)
     .optional(),
   phone: z.string().trim().max(20).optional(),
@@ -42,7 +42,7 @@ export default function RegisterPage() {
         name: data.name,
         email: data.email,
         password: data.password,
-        ...(data.username ? { username: data.username } : {}),
+        ...(data.username ? { username: data.username.normalize('NFC') } : {}),
         ...(data.phone ? { phone: data.phone } : {}),
       };
       const session = await authApi.register(payload);

@@ -83,15 +83,15 @@ export default function CategoriesPage() {
   const iconChoices = systemIcons.length ? systemIcons.map((i) => i.name) : FALLBACK_ICONS;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Quản lý danh mục</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
             Phân loại thu chi cá nhân và tạo danh mục con
           </p>
         </div>
-        <Button onClick={openCreateRoot}>
+        <Button className="self-start sm:self-auto" onClick={openCreateRoot}>
           <Plus className="w-4 h-4" />
           Thêm danh mục
         </Button>
@@ -108,7 +108,7 @@ export default function CategoriesPage() {
             onClick={() => setType(val)}
             className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               type === val
-                ? 'bg-[#0095FF] text-white shadow-sm'
+                ? 'bg-[#228B22] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >
@@ -166,11 +166,11 @@ export default function CategoriesPage() {
               </div>
 
               {cat.children?.length > 0 && (
-                <div className="pl-4 border-l-2 border-sky-100 dark:border-slate-800 space-y-2">
+                <div className="pl-4 border-l-2 border-green-100 dark:border-slate-800 space-y-2">
                   {cat.children.map((child) => (
                     <div
                       key={child.id}
-                      className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#F8FCFF] dark:bg-slate-800/60 text-sm border border-slate-100 dark:border-slate-800"
+                      className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#F9FCF9] dark:bg-slate-800/60 text-sm border border-slate-100 dark:border-slate-800"
                     >
                       <span className="flex items-center gap-2.5 truncate">
                         <CategoryIcon category={child} size="xs" />
@@ -180,7 +180,7 @@ export default function CategoriesPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(child)}
-                          className="p-1 text-slate-400 hover:text-[#0095FF]"
+                          className="p-1 text-slate-400 hover:text-[#228B22]"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>

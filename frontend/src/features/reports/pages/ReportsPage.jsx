@@ -69,9 +69,9 @@ export default function ReportsPage() {
   const expenseCategories = (byCategory?.items ?? []).filter((i) => i.type === 'EXPENSE');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Báo cáo & Thống kê
           </h1>
@@ -146,14 +146,14 @@ export default function ReportsPage() {
             </div>
             <div className="card">
               <p className="text-xs text-slate-500">Chênh lệch ròng</p>
-              <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">
+              <p className="text-lg sm:text-xl font-bold text-[#228B22] mt-1">
                 {formatVND(overview?.cashflow?.net)}
               </p>
             </div>
             <div className="card">
               <p className="text-xs text-slate-500">Tỷ lệ tiết kiệm</p>
               <p className="text-lg sm:text-xl font-bold mt-1">
-                {overview?.cashflow?.savingsRate ?? 0}%
+                {Math.round(Number(overview?.cashflow?.savingsRate ?? 0))}%
               </p>
             </div>
           </section>
@@ -169,8 +169,8 @@ export default function ReportsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={cashflow.series}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" strokeOpacity={0.6} />
-                      <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                      <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#75757C' }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#75757C' }} tickFormatter={(v) => (Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(1).replace('.0', '')} tỷ` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1).replace('.0', '')} tr` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)}k` : v)} />
                       <Tooltip formatter={(val) => formatVND(val)} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
                       <Legend />
                       <Bar dataKey="income" name="Thu nhập" fill="#10B981" radius={[6, 6, 0, 0]} />
@@ -247,7 +247,7 @@ export default function ReportsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(byAccount?.accounts ?? []).map((a) => (
-                    <tr key={a.accountId} className="hover:bg-[#F8FCFF] dark:hover:bg-slate-800/40">
+                    <tr key={a.accountId} className="hover:bg-[#F9FCF9] dark:hover:bg-slate-800/40">
                       <td className="py-2.5 font-semibold text-slate-800 dark:text-slate-100">{a.name}</td>
                       <td className="py-2.5 text-right font-medium text-emerald-600">{formatVND(a.income, a.currency)}</td>
                       <td className="py-2.5 text-right font-medium text-rose-500">{formatVND(a.expense, a.currency)}</td>

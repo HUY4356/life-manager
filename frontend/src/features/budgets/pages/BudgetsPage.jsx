@@ -110,9 +110,9 @@ export default function BudgetsPage() {
   const totalPct = totalLimit > 0 ? Math.min(100, Math.round((totalSpent / totalLimit) * 100)) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Thiết lập ngân sách</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
             Kiểm soát chi tiêu theo danh mục, cảnh báo vượt mức và tự động gia hạn
@@ -140,7 +140,9 @@ export default function BudgetsPage() {
       <section className="card space-y-3">
         <div className="flex flex-wrap justify-between gap-2 text-sm">
           <div>
-            <p className="text-xs text-gray-500">Tổng chi / Tổng hạn mức tháng {month}</p>
+            <p className="text-xs text-gray-500">
+              Tổng chi / Tổng hạn mức · Tháng {Number(String(month).slice(5, 7))}/{String(month).slice(0, 4)}
+            </p>
             <p className="text-xl font-bold mt-0.5">
               {formatVND(totalSpent)}{' '}
               <span className="text-sm font-normal text-gray-400">/ {formatVND(totalLimit)}</span>
@@ -211,7 +213,7 @@ export default function BudgetsPage() {
 
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <span>Đã chi: <strong>{formatVND(b.spent)}</strong> ({b.percentUsed}%)</span>
+                    <span>Đã chi: <strong>{formatVND(b.spent)}</strong> ({Math.round(b.percentUsed)}%)</span>
                     <span className="text-gray-500">Hạn mức: {formatVND(b.limitAmount)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-gray-200 dark:bg-slate-800 overflow-hidden">

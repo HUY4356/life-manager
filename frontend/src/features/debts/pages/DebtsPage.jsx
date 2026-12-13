@@ -131,15 +131,15 @@ export default function DebtsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Quản lý Sổ nợ</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
             Theo dõi vay/cho vay, ghi nhận trả nợ cập nhật số dư ví và nhắc hạn chót
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button className="self-start sm:self-auto" onClick={openCreate}>
           <Plus className="w-4 h-4" />
           Tạo khoản vay / cho vay
         </Button>
@@ -161,7 +161,7 @@ export default function DebtsPage() {
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Nợ ròng</p>
-          <p className="text-lg sm:text-xl font-bold text-[#0095FF] mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
+          <p className="text-lg sm:text-xl font-bold text-[#228B22] mt-1">{formatVND(summary?.netDebt ?? 0)}</p>
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Quá hạn / Sắp đến hạn</p>
@@ -172,9 +172,9 @@ export default function DebtsPage() {
       </section>
 
       {/* Bộ lọc */}
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-3">
         <Select
-          containerClassName="mb-0 w-44"
+          containerClassName="mb-0 w-full sm:w-44"
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
         >
@@ -183,7 +183,7 @@ export default function DebtsPage() {
           <option value="LEND">Mình cho vay</option>
         </Select>
         <Select
-          containerClassName="mb-0 w-44"
+          containerClassName="mb-0 w-full sm:w-44"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
         >
@@ -433,7 +433,7 @@ export default function DebtsPage() {
         title={`Chi tiết thanh toán — ${payTarget?.counterparty}`}
         subtitle={`Còn lại: ${formatVND(payTarget?.remainingAmount ?? 0)}`}
       >
-        <div className="space-y-5">
+        <div className="space-y-4 md:space-y-5">
           {payTarget?.status !== 'SETTLED' && (
             <form
               onSubmit={(e) => {

@@ -150,35 +150,35 @@ export default function AccountsPage() {
   const otherAccounts = accounts.filter((a) => a.id !== deleteTarget?.id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Quản lý ví tiền</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
             Theo dõi số dư, khóa/ẩn ví và thống kê dòng tiền theo từng ví
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button className="self-start sm:self-auto" onClick={openCreate}>
           <Plus className="w-4 h-4" />
           Thêm ví mới
         </Button>
       </header>
 
       {/* Summary */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7] p-5 text-white shadow-[0_10px_24px_-8px_rgba(0,149,255,0.45)]">
-          <p className="text-xs font-medium text-sky-100">Tổng số dư các ví</p>
-          <p className="text-2xl font-bold mt-1">
+      <section className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
+        <div className="col-span-2 rounded-2xl bg-gradient-to-br from-[#228B22] via-[#2E9B3A] to-[#1A6E1A] p-4 sm:col-span-1 sm:p-5 text-white shadow-[0_10px_24px_-8px_rgba(34,139,34,0.45)]">
+          <p className="text-xs font-medium text-green-100">Tổng số dư các ví</p>
+          <p className="text-xl sm:text-2xl font-bold mt-1">
             {formatVND(summaryData?.totalBalance ?? 0)}
           </p>
         </div>
-        <div className="card">
+        <div className="card p-3.5 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Ví đang hoạt động</p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">{summaryData?.activeCount ?? 0}</p>
+          <p className="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">{summaryData?.activeCount ?? 0}</p>
         </div>
-        <div className="card">
+        <div className="card p-3.5 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Ví đã khóa / lưu trữ</p>
-          <p className="text-2xl font-bold text-slate-600 dark:text-slate-300 mt-1">
+          <p className="text-xl sm:text-2xl font-bold text-slate-600 dark:text-slate-300 mt-1">
             {summaryData?.lockedCount ?? 0}
           </p>
         </div>
@@ -462,7 +462,7 @@ export default function AccountsPage() {
               </div>
               <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-800">
                 <p className="text-xs text-gray-500">Chuyển đến</p>
-                <p className="font-bold text-blue-600 mt-1">
+                <p className="font-bold text-green-600 mt-1">
                   {formatVND(detailStats.transferIn, detailStats.currency)}
                 </p>
               </div>
@@ -478,9 +478,9 @@ export default function AccountsPage() {
                   {formatVND(detailStats.netFlow, detailStats.currency)}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-primary-50 dark:bg-blue-950/40">
+              <div className="p-3 rounded-lg bg-primary-50 dark:bg-[#1B2A1C]/60">
                 <p className="text-xs text-gray-500">Số dư hiện tại</p>
-                <p className="font-bold text-primary-700 dark:text-blue-300 mt-1">
+                <p className="font-bold text-primary-700 dark:text-[#78C67E] mt-1">
                   {formatVND(detailStats.currentBalance, detailStats.currency)}
                 </p>
               </div>

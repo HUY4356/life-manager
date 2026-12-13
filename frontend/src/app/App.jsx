@@ -177,13 +177,13 @@ export default function App() {
   const subPageTitle = PAGE_TITLES[location.pathname] || 'Life Manager';
 
   return (
-    <div className="min-h-screen bg-[#F3F8FC] dark:bg-slate-950 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#F4F8F4] dark:bg-slate-950 flex flex-col md:flex-row">
       {/* Desktop Sidebar (>= 768px) */}
       {isDesktop && (
         <aside
           className={`fixed left-0 top-0 bottom-0 ${
-            sidebarCollapsed ? 'w-20' : 'w-64'
-          } transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 z-40 flex flex-col shadow-[2px_0_16px_-6px_rgba(14,165,233,0.08)] dark:shadow-none`}
+            sidebarCollapsed ? 'w-20' : 'w-72'
+          } transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 z-40 flex flex-col shadow-[2px_0_16px_-6px_rgba(46,155,58,0.08)] dark:shadow-none`}
         >
           <div
             className={`px-3 py-4 border-b border-slate-100 dark:border-slate-800 flex shrink-0 ${
@@ -195,12 +195,12 @@ export default function App() {
               className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}
               title={sidebarCollapsed ? 'Life Manager' : undefined}
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0095FF] to-[#0EA5E9] flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-[#0095FF]/25 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#228B22] to-[#2E9B3A] flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-[#228B22]/25 shrink-0">
                 LM
               </div>
               {!sidebarCollapsed && (
                 <div className="min-w-0">
-                  <p className="font-bold text-base text-slate-900 dark:text-slate-100 leading-tight truncate">
+                  <p className="font-bold text-lg text-slate-900 dark:text-slate-100 leading-tight truncate">
                     Life Manager
                   </p>
                   <p className="text-[11px] text-slate-400 truncate">Tài chính & Thời biểu</p>
@@ -215,7 +215,7 @@ export default function App() {
                 onClick={toggleSidebar}
                 aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
                 title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-                className="p-2 rounded-xl text-slate-500 hover:text-[#0095FF] hover:bg-[#E6F4FF]/70 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                className="p-2 rounded-xl text-slate-500 hover:text-[#228B22] hover:bg-[#EAF6EB]/70 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
               >
                 {sidebarCollapsed ? (
                   <ChevronsRight className="w-4 h-4" />
@@ -232,8 +232,8 @@ export default function App() {
               title="Ghi chép thu chi"
               className={
                 sidebarCollapsed
-                  ? 'w-11 h-11 rounded-xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] text-white flex items-center justify-center shadow-md shadow-[#0095FF]/25 hover:brightness-105 active:scale-95 transition-all'
-                  : 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0095FF] to-[#0EA5E9] text-white text-sm font-semibold shadow-md shadow-[#0095FF]/25 hover:brightness-105 active:scale-[0.99] transition-all'
+                  ? 'w-11 h-11 rounded-xl bg-gradient-to-r from-[#228B22] to-[#2E9B3A] text-white flex items-center justify-center shadow-md shadow-[#228B22]/25 hover:brightness-105 active:scale-95 transition-all'
+                  : 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#228B22] to-[#2E9B3A] text-white text-lg font-semibold shadow-md shadow-[#228B22]/25 hover:brightness-105 active:scale-[0.99] transition-all'
               }
             >
               <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
@@ -259,13 +259,13 @@ export default function App() {
                         end={item.end}
                         title={sidebarCollapsed ? item.label : undefined}
                         className={({ isActive }) =>
-                          `relative text-sm rounded-xl flex items-center transition-colors ${
+                          `relative text-lg rounded-xl flex items-center transition-colors ${
                             sidebarCollapsed
                               ? 'justify-center px-2 py-2.5'
-                              : 'justify-between gap-2 px-3 py-2'
+                              : 'justify-between gap-2 px-3 py-1.5'
                           } ${
                             isActive
-                              ? 'bg-[#E6F4FF] text-[#0095FF] font-semibold dark:bg-sky-900/30 dark:text-sky-300'
+                              ? 'bg-[#EAF6EB] text-[#228B22] font-semibold dark:bg-[#1B2A1C]/50 dark:text-[#78C67E]'
                               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                           }`
                         }
@@ -275,7 +275,7 @@ export default function App() {
                             sidebarCollapsed ? 'justify-center' : 'gap-2.5'
                           }`}
                         >
-                          <Icon className="w-4 h-4 shrink-0" />
+                          <Icon className="w-[18px] h-[18px] shrink-0" />
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                         </span>
                         {item.badgeKey === 'unread' && unreadCount > 0 && (
@@ -304,7 +304,7 @@ export default function App() {
                 <Link
                   to="/cai-dat"
                   title={user?.name || 'Hồ sơ & Cài đặt'}
-                  className="p-1 rounded-xl hover:bg-[#F3F8FC] dark:hover:bg-slate-800 transition-colors"
+                  className="p-1 rounded-xl hover:bg-[#F4F8F4] dark:hover:bg-slate-800 transition-colors"
                 >
                   {avatarSrc ? (
                     <img
@@ -313,7 +313,7 @@ export default function App() {
                       className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#E6F4FF] text-[#0095FF] flex items-center justify-center text-xs font-bold">
+                    <div className="w-8 h-8 rounded-full bg-[#EAF6EB] text-[#228B22] flex items-center justify-center text-xs font-bold">
                       {userInitial}
                     </div>
                   )}
@@ -332,7 +332,7 @@ export default function App() {
               <>
                 <Link
                   to="/cai-dat"
-                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#F3F8FC] dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#F4F8F4] dark:hover:bg-slate-800 transition-colors"
                 >
                   {avatarSrc ? (
                     <img
@@ -341,12 +341,12 @@ export default function App() {
                       className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#E6F4FF] text-[#0095FF] flex items-center justify-center text-xs font-bold">
+                    <div className="w-8 h-8 rounded-full bg-[#EAF6EB] text-[#228B22] flex items-center justify-center text-xs font-bold">
                       {userInitial}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                    <p className="text-lg font-semibold text-slate-800 dark:text-slate-200 truncate">
                       {user?.name || 'Người dùng'}
                     </p>
                     <p className="text-xs text-slate-400 truncate">{user?.email}</p>
@@ -364,30 +364,35 @@ export default function App() {
 
       {/* Mobile Compact Back-Navigation Header (< 768px, only on non-dashboard sub-pages) */}
       {!isDesktop && !isMobileDashboard && (
-        <header className="sticky top-0 z-40 min-h-[3.5rem] py-2 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+        <header className="sticky top-0 z-40 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-2.5 px-3 bg-[#F4F8F4]/90 dark:bg-[#0A0A0B]/90 backdrop-blur-xl flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              className="w-9 h-9 rounded-full bg-white dark:bg-[#1B1B1D] border border-[#E4EEE5] dark:border-white/10 text-slate-700 dark:text-slate-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition-transform"
               aria-label="Quay lại"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-[18px] h-[18px]" />
             </button>
-            <h1 className="font-bold text-base text-slate-900 dark:text-slate-100 truncate">
-              {subPageTitle}
-            </h1>
+            <div className="min-w-0">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500 leading-none">
+                Life Manager
+              </p>
+              <h1 className="mt-0.5 font-semibold text-[15px] leading-tight text-slate-900 dark:text-slate-100 truncate">
+                {subPageTitle}
+              </h1>
+            </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <ThemeToggle />
             <Link
               to="/thong-bao"
-              className="relative p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="relative w-9 h-9 rounded-full bg-white dark:bg-[#1B1B1D] border border-[#E4EEE5] dark:border-white/10 text-slate-600 dark:text-slate-300 shadow-sm flex items-center justify-center active:scale-95 transition-transform"
               aria-label="Thông báo"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#F4F8F4] dark:ring-[#0A0A0B]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -395,10 +400,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="w-9 h-9 rounded-full bg-white dark:bg-[#1B1B1D] border border-[#E4EEE5] dark:border-white/10 text-slate-600 dark:text-slate-300 shadow-sm flex items-center justify-center active:scale-95 transition-transform"
               aria-label="Mở menu"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-[18px] h-[18px]" />
             </button>
           </div>
         </header>
@@ -407,17 +412,17 @@ export default function App() {
       {/* Main Content (100% full-width fluid on desktop, full-bleed hero on mobile dashboard) */}
       <div
         className={`flex-1 min-w-0 relative transition-all duration-300 ${
-          isDesktop ? (sidebarCollapsed ? 'md:pl-20' : 'md:pl-64') : ''
+          isDesktop ? (sidebarCollapsed ? 'md:pl-20' : 'md:pl-72') : ''
         }`}
       >
         {!isMobileDashboard && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#E6F4FF]/70 via-[#F2F9FF]/40 to-transparent dark:from-sky-950/20 dark:via-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#EAF6EB]/70 via-[#F4F8F4]/40 to-transparent dark:from-white/[0.03] dark:via-transparent" />
         )}
         <main
           className={
             isMobileDashboard
-              ? 'relative w-full max-w-none mx-0 px-0 py-0 pb-24'
-              : 'relative w-full max-w-none mx-0 px-4 md:px-6 py-4 sm:py-6 pb-24 md:pb-8'
+              ? 'relative w-full max-w-none mx-0 px-0 py-0 pb-28'
+              : 'relative w-full max-w-none mx-0 px-4 md:px-6 py-4 sm:py-6 pb-28 md:pb-8'
           }
         >
           {!isMobileDashboard && <OfflineBanner />}
@@ -435,69 +440,101 @@ export default function App() {
 
       {/* Mobile Bottom Navigation (< 768px) */}
       {!isDesktop && (
-        <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-40 pb-safe shadow-[0_-4px_20px_-6px_rgba(14,165,233,0.12)]">
-          <div className="grid grid-cols-5 items-end py-1.5">
-            {MOBILE_LEFT_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  end={tab.end}
-                  className={({ isActive }) =>
-                    `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-                      isActive ? 'text-[#0095FF] dark:text-sky-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
-                    }`
-                  }
-                >
-                  <Icon className="w-5 h-5" />
-                  <span>{tab.label}</span>
-                </NavLink>
-              );
-            })}
+        <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] pt-2 pointer-events-none">
+          <div className="pointer-events-auto relative rounded-[24px] border border-[#E3EEE4] dark:border-white/10 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl shadow-[0_18px_40px_-22px_rgba(15,23,42,0.4)]">
+            <div className="grid grid-cols-5 items-end px-1.5 pt-1.5 pb-1">
+              {MOBILE_LEFT_TABS.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <NavLink
+                    key={tab.to}
+                    to={tab.to}
+                    end={tab.end}
+                    className={({ isActive }) =>
+                      `flex flex-col items-center justify-center gap-1 py-0.5 text-[10px] transition-colors ${
+                        isActive
+                          ? 'text-primary-700 dark:text-[#78C67E] font-semibold'
+                          : 'text-slate-400 dark:text-slate-500 font-medium'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                            isActive ? 'bg-primary-50 dark:bg-[#1B2A1C]' : ''
+                          }`}
+                        >
+                          <Icon className={`w-[21px] h-[21px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.8]'}`} />
+                        </span>
+                        <span>{tab.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
 
-            <div className="flex flex-col items-center justify-center -mt-4">
               <Link
                 to="/giao-dich?new=1"
                 aria-label="Ghi chép nhanh"
-                className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0095FF] to-[#0EA5E9] text-white shadow-lg shadow-[#0095FF]/35 flex items-center justify-center ring-4 ring-white dark:ring-slate-900 active:scale-95 transition-transform"
+                className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-primary-700 dark:text-[#78C67E]"
               >
-                <Plus className="w-6 h-6 stroke-[2.5]" />
+                <span className="-mt-4 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2E9B3A] to-[#228B22] text-white shadow-lg shadow-primary-600/30 ring-4 ring-[#F4F8F4] dark:ring-[#141416] flex items-center justify-center active:scale-95 transition-transform">
+                  <Plus className="w-5 h-5 stroke-[2.5]" />
+                </span>
+                <span>Ghi chép</span>
               </Link>
-              <span className="text-[10px] font-medium text-[#0095FF] dark:text-sky-400 mt-0.5">
-                Ghi chép
-              </span>
-            </div>
 
-            {(() => {
-              const RightIcon = MOBILE_RIGHT_TAB.icon;
-              return (
-                <NavLink
-                  to={MOBILE_RIGHT_TAB.to}
-                  className={({ isActive }) =>
-                    `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-                      isActive ? 'text-[#0095FF] dark:text-sky-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
-                    }`
-                  }
+              {(() => {
+                const RightIcon = MOBILE_RIGHT_TAB.icon;
+                return (
+                  <NavLink
+                    to={MOBILE_RIGHT_TAB.to}
+                    className={({ isActive }) =>
+                      `flex flex-col items-center justify-center gap-1 py-0.5 text-[10px] transition-colors ${
+                        isActive
+                          ? 'text-primary-700 dark:text-[#78C67E] font-semibold'
+                          : 'text-slate-400 dark:text-slate-500 font-medium'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                            isActive ? 'bg-primary-50 dark:bg-[#1B2A1C]' : ''
+                          }`}
+                        >
+                          <RightIcon className={`w-[21px] h-[21px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.8]'}`} />
+                        </span>
+                        <span>{MOBILE_RIGHT_TAB.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })()}
+
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className={`flex flex-col items-center justify-center gap-1 py-0.5 text-[10px] transition-colors ${
+                  drawerOpen || !MOBILE_TAB_PATHS.has(location.pathname)
+                    ? 'text-primary-700 dark:text-[#78C67E] font-semibold'
+                    : 'text-slate-400 dark:text-slate-500 font-medium'
+                }`}
+              >
+                <span
+                  className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                    drawerOpen || !MOBILE_TAB_PATHS.has(location.pathname)
+                      ? 'bg-primary-50 dark:bg-[#1B2A1C]'
+                      : ''
+                  }`}
                 >
-                  <RightIcon className="w-5 h-5" />
-                  <span>{MOBILE_RIGHT_TAB.label}</span>
-                </NavLink>
-              );
-            })()}
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-                drawerOpen || !MOBILE_TAB_PATHS.has(location.pathname)
-                  ? 'text-[#0095FF] dark:text-sky-400 font-semibold'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              <LayoutGrid className="w-5 h-5" />
-              <span>Thêm</span>
-            </button>
+                  <LayoutGrid className="w-[21px] h-[21px]" />
+                </span>
+                <span>Thêm</span>
+              </button>
+            </div>
           </div>
         </nav>
       )}
@@ -554,7 +591,7 @@ export default function App() {
                           className={({ isActive }) =>
                             `text-sm rounded-lg px-3 py-2.5 flex items-center justify-between gap-2 ${
                               isActive
-                                ? 'bg-primary-50 text-primary-700 font-medium dark:bg-primary-700/20 dark:text-blue-300'
+                                ? 'bg-primary-50 text-primary-700 font-medium dark:bg-primary-700/20 dark:text-[#78C67E]'
                                 : 'text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800'
                             }`
                           }

@@ -56,7 +56,7 @@ export function InstallAppButton({
         <button
           type="button"
           onClick={() => setGuideOpen(true)}
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline dark:text-green-400 dark:hover:text-[#78C67E]"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           Hướng dẫn cài đặt

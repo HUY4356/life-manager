@@ -7,7 +7,7 @@ const TONES = {
   amber:
     'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
   blue:
-    'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200',
+    'border-green-200 bg-green-50 text-green-900 dark:border-[#2F5A33] dark:bg-[#1B2A1C]/70 dark:text-[#9AD3A0]',
   red:
     'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200',
 };

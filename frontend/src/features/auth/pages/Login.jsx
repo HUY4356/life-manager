@@ -33,7 +33,7 @@ export default function LoginPage() {
     try {
       const payload = data.identifier.includes('@')
         ? { email: data.identifier, password: data.password }
-        : { username: data.identifier, password: data.password };
+        : { username: data.identifier.normalize('NFC'), password: data.password };
       const res = await authApi.login(payload);
       await setSession(res);
       navigate('/');
@@ -82,10 +82,10 @@ export default function LoginPage() {
       </p>
 
       <div className="rounded-xl border border-primary-100 bg-primary-50/60 p-3 dark:border-primary-700/30 dark:bg-primary-700/10">
-        <p className="text-center text-xs font-semibold text-primary-700 dark:text-blue-200">
+        <p className="text-center text-xs font-semibold text-primary-700 dark:text-[#9AD3A0]">
           Dùng Life Manager như ứng dụng
         </p>
-        <p className="mt-0.5 text-center text-[11px] text-primary-700/80 dark:text-blue-200/70">
+        <p className="mt-0.5 text-center text-[11px] text-primary-700/80 dark:text-[#9AD3A0]/70">
           Mở nhanh từ màn hình chính và vẫn dùng được khi mất mạng.
         </p>
         <InstallAppButton

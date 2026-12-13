@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
         </div>
       )}
       {message && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
           <p>{message}</p>
           {devToken && (
             <p className="mt-1 text-xs break-all font-mono">

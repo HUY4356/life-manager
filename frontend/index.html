@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Life Manager — quản lý tài chính cá nhân và thời biểu" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#228B22" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -18,7 +18,11 @@
         try {
           var t = localStorage.getItem('lm_theme') || 'system';
           var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (d) document.documentElement.classList.add('dark');
+          var resolved = d ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', d);
+          document.documentElement.setAttribute('data-theme', resolved);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', d ? '#0A0A0B' : '#228B22');
         } catch (e) {}
       })();
     </script>

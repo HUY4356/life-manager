@@ -122,7 +122,7 @@ export function ConflictManager({ open, onClose }) {
                 <button
                   type="button"
                   onClick={() => retryLater(c.clientMutationId)}
-                  className="text-xs text-primary-600 dark:text-blue-400 hover:underline px-2 py-1"
+                  className="text-xs text-primary-600 dark:text-green-400 hover:underline px-2 py-1"
                 >
                   Thử lại sau
                 </button>

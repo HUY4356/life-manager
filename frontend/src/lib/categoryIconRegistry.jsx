@@ -2,13 +2,13 @@ import React from 'react';
 import { Star } from 'lucide-react';
 
 export const CHART_DONUT_COLORS = [
-  '#0095FF',
+  '#228B22',
   '#F97316',
   '#10B981',
   '#8B5CF6',
   '#F43F5E',
   '#F59E0B',
-  '#06B6D4',
+  '#14B8A6',
   '#EC4899',
 ];
 

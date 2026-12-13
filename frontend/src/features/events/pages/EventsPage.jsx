@@ -329,9 +329,9 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Sự kiện & Lịch trình
           </h1>
@@ -366,7 +366,7 @@ export default function EventsPage() {
                 onClick={() => setView(v)}
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                   view === v
-                    ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-green-400 shadow-sm'
                     : 'text-gray-600 dark:text-slate-400'
                 }`}
               >
@@ -398,7 +398,7 @@ export default function EventsPage() {
 
       {/* Lịch FullCalendar cho tháng (trên desktop & tablet) + Danh sách sự kiện */}
       {view === 'month' && (
-        <div className="card overflow-x-auto">
+        <div className="card hidden overflow-x-auto md:block">
           <div className="min-w-[600px]">
             <FullCalendar
               plugins={[dayGridPlugin, interactionPlugin]}
@@ -858,7 +858,7 @@ export default function EventsPage() {
         title="Nhóm sự kiện & Thống kê thời gian"
         size="lg"
       >
-        <div className="space-y-5">
+        <div className="space-y-4 md:space-y-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();

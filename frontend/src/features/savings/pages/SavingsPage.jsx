@@ -118,9 +118,9 @@ export default function SavingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Mục tiêu tiết kiệm (Lợn đất)
           </h1>
@@ -128,7 +128,7 @@ export default function SavingsPage() {
             Theo dõi tiến độ tích lũy và trích tiền trực tiếp từ ví vào quỹ tiết kiệm
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button className="self-start sm:self-auto" onClick={openCreate}>
           <Plus className="w-4 h-4" />
           Tạo mục tiêu mới
         </Button>
@@ -173,9 +173,9 @@ export default function SavingsPage() {
                     <span>Đã tích lũy: <strong>{formatVND(g.currentAmount)}</strong></span>
                     <span className="text-slate-500">Mục tiêu: {formatVND(g.targetAmount)}</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[#E6F4FF] dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[#EAF6EB] dark:bg-slate-800 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${g.isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#0095FF] to-[#10B981]'}`}
+                      className={`h-full rounded-full ${g.isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#228B22] to-[#10B981]'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

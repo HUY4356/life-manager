@@ -186,9 +186,9 @@ export default function BillsPage() {
   const uniqueEvents = Array.from(new Map(events.map((e) => [e.eventId, e])).values());
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Hóa đơn định kỳ & Nhắc nhở
           </h1>
@@ -232,7 +232,7 @@ export default function BillsPage() {
             onClick={() => setTab(val)}
             className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
               tab === val
-                ? 'bg-[#0095FF] text-white shadow-sm'
+                ? 'bg-[#228B22] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
             }`}
           >

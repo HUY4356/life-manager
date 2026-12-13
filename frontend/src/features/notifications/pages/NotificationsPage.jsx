@@ -70,9 +70,9 @@ export default function NotificationsPage() {
   const items = data?.items ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Thông báo</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
             {/* Cảnh báo ngân sách, nhắc hóa đơn, sổ nợ và thông báo từ hệ thống  */} ({data?.unreadCount ?? 0} chưa đọc)
@@ -102,7 +102,7 @@ export default function NotificationsPage() {
               onClick={() => setFilterRead(val)}
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium ${
                 filterRead === val
-                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-primary-700 dark:text-green-400 shadow-sm'
                   : 'text-gray-600 dark:text-slate-400'
               }`}
             >
@@ -137,7 +137,7 @@ export default function NotificationsPage() {
                 <li
                   key={n.id}
                   className={`p-4 flex items-start justify-between gap-3 ${
-                    !n.isRead ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
+                    !n.isRead ? 'bg-green-50/40 dark:bg-[#1B2A1C]/50' : ''
                   }`}
                 >
                   <div className="min-w-0 space-y-1">

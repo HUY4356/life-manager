@@ -32,9 +32,10 @@ function applyDom(resolved) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.classList.toggle('dark', resolved === 'dark');
+  root.setAttribute('data-theme', resolved);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#0f172a' : '#2563eb');
+    meta.setAttribute('content', resolved === 'dark' ? '#0A0A0B' : '#228B22');
   }
 }
 

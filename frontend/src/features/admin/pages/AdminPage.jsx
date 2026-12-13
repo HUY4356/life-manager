@@ -201,9 +201,9 @@ export default function AdminPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Quản trị hệ thống (Admin)
           </h1>
@@ -227,7 +227,7 @@ export default function AdminPage() {
               onClick={() => setTab(t.id)}
               className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-t-lg border-b-2 ${
                 tab === t.id
-                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-blue-400 dark:bg-slate-900'
+                  ? 'border-primary-600 text-primary-700 bg-primary-50/50 dark:text-green-400 dark:bg-slate-900'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
@@ -391,7 +391,7 @@ export default function AdminPage() {
 
       {/* Tab 3: Dữ liệu hệ thống */}
       {tab === 'data' && (
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           {/* Danh mục chuẩn */}
           <div className="card space-y-4">
             <h2 className="font-semibold text-base flex items-center gap-2">
