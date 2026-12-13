@@ -268,9 +268,11 @@ export default function App() {
               className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}
               title={sidebarCollapsed ? 'Life Manager' : undefined}
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#228B22] to-[#2E9B3A] flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-[#228B22]/25 shrink-0">
-                LM
-              </div>
+              <img
+                src="/icons/logo-256.png"
+                alt={sidebarCollapsed ? 'Life Manager' : ''}
+                className="w-9 h-9 shrink-0 object-contain drop-shadow-sm"
+              />
               {!sidebarCollapsed && (
                 <div className="min-w-0">
                   <p className="font-bold text-lg text-slate-900 dark:text-slate-100 leading-tight truncate">

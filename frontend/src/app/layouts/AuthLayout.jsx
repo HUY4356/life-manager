@@ -11,9 +11,11 @@ export default function AuthLayout({ children }) {
       <div className="w-full max-w-md">
         <div className="w-full bg-white dark:bg-slate-900 rounded-2xl shadow-[0_8px_30px_-8px_rgba(34,139,34,0.14)] border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#228B22] to-[#2E9B3A] flex items-center justify-center text-white font-bold text-xl mx-auto mb-3 shadow-md shadow-[#228B22]/25">
-              LM
-            </div>
+            <img
+              src="/icons/logo-256.png"
+              alt=""
+              className="w-12 h-12 object-contain mx-auto mb-3 drop-shadow-md"
+            />
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Life Manager</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">Quản lý tài chính & thời biểu cá nhân</p>
           </div>

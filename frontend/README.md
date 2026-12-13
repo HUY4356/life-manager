@@ -93,7 +93,8 @@ offline, thao tác sẽ tự đồng bộ.
 
 - `vite-plugin-pwa` sinh `sw.js` và `manifest.webmanifest` ở bản build, tự chèn script đăng ký
   với `registerType: 'autoUpdate'`. Không còn service worker viết tay trong `public/`.
-- Icon cài đặt nằm ở `public/icons/` (192, 512, maskable) và `public/apple-touch-icon.png`.
+- Icon cài đặt nằm ở `public/icons/` (192, 512, maskable), `public/icons/logo-256.png` (logo trong
+  giao diện) và `public/apple-touch-icon.png`. Ảnh gốc dùng để xuất icon: `design/icon-source.png`.
 - Workbox cache app shell (`js`, `css`, `html`, ảnh, icon) nhưng đặt **NetworkOnly** cho toàn bộ
   `/api/*`, `/sync/*` và request khác origin — service worker không cache hay giả lập API, nhờ đó
   không làm sai lệch cơ chế đồng bộ offline bằng IndexedDB của ứng dụng.
