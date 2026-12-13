@@ -205,9 +205,9 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Hồ sơ & Cài đặt</h1>
-        <p className="text-sm text-gray-500 dark:text-slate-400">
+        {/* <p className="text-sm text-gray-500 dark:text-slate-400">
           Quản lý thông tin cá nhân, bảo mật, phiên đăng nhập và tuỳ chỉnh hệ thống
-        </p>
+        </p> */}
       </header>
 
       {/* Tabs responsive */}

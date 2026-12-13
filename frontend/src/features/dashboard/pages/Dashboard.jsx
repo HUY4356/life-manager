@@ -201,9 +201,9 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Tổng quan tài chính
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            {/* <p className="text-sm text-slate-500 dark:text-slate-400">
               Tháng {data?.month ?? ''} · Theo dõi dòng tiền & kế hoạch cá nhân
-            </p>
+            </p> */}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/giao-dich?new=1" className="btn-primary text-sm">

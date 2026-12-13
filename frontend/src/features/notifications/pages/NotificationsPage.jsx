@@ -75,7 +75,7 @@ export default function NotificationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Thông báo</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400">
-            Cảnh báo ngân sách, nhắc hóa đơn, sổ nợ và thông báo từ hệ thống ({data?.unreadCount ?? 0} chưa đọc)
+            {/* Cảnh báo ngân sách, nhắc hóa đơn, sổ nợ và thông báo từ hệ thống  */} ({data?.unreadCount ?? 0} chưa đọc)
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
