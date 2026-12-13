@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -33,6 +33,7 @@ import { getSyncState, syncNow } from '../api/sync.js';
 import { useIsDesktop } from '../hooks/useMediaQuery.jsx';
 import { ThemeToggle } from '../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
+import './sidebar-nav.css';
 
 const SIDEBAR_STORAGE_KEY = 'lm-sidebar-collapsed';
 
@@ -103,6 +104,11 @@ export default function App() {
   const isDesktop = useIsDesktop();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readInitialSidebarCollapsed());
+  const navRef = useRef(null);
+  const navContentRef = useRef(null);
+  const pillRef = useRef(null);
+  const pillInitializedRef = useRef(false);
+  const pillNodeRef = useRef(null);
 
   const toggleSidebar = () => {
     setSidebarCollapsed((prev) => {
@@ -176,6 +182,73 @@ export default function App() {
   const isMobileDashboard = !isDesktop && location.pathname === '/';
   const subPageTitle = PAGE_TITLES[location.pathname] || 'Life Manager';
 
+  // Thanh highlight trượt nảy (Lucian UX/UI #417): bám theo mục đang active
+  // trong vùng cuộn của sidebar, kể cả khi đổi nhóm menu hoặc thu gọn sidebar.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return undefined;
+
+    const syncPill = () => {
+      const activeItem = nav.querySelector('a[aria-current="page"]');
+      if (!activeItem) {
+        pill.style.opacity = '0';
+        return;
+      }
+
+      const containerRect = nav.getBoundingClientRect();
+      const activeRect = activeItem.getBoundingClientRect();
+      const py = activeRect.top - containerRect.top + nav.scrollTop;
+      const height = activeItem.offsetHeight;
+
+      // Lần đầu (F5) hoặc khi sidebar được mount lại (đổi breakpoint): đặt pill
+      // đúng vị trí ngay, không trượt từ trên đỉnh xuống.
+      const isFirstPaint = !pillInitializedRef.current || pillNodeRef.current !== pill;
+      if (isFirstPaint) {
+        pillNodeRef.current = pill;
+        pill.style.transition = 'none';
+        pill.style.setProperty('--py', `${py}px`);
+        pill.style.height = `${height}px`;
+        pill.style.opacity = '1';
+        void pill.offsetWidth;
+        pillInitializedRef.current = true;
+        requestAnimationFrame(() => {
+          pill.style.transition = '';
+        });
+        return;
+      }
+
+      pill.style.setProperty('--py', `${py}px`);
+      pill.style.height = `${height}px`;
+      pill.style.opacity = '1';
+    };
+
+    syncPill();
+    const frame = requestAnimationFrame(syncPill);
+    window.addEventListener('resize', syncPill);
+
+    // Font tải xong hoặc nội dung đổi chiều cao (badge, đổi nhóm menu) có thể
+    // làm lệch toạ độ → đo lại để pill luôn khớp mục đang active.
+    let resizeObserver;
+    if (typeof ResizeObserver === 'function' && navContentRef.current) {
+      resizeObserver = new ResizeObserver(syncPill);
+      resizeObserver.observe(navContentRef.current);
+    }
+    let cancelled = false;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) syncPill();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', syncPill);
+      resizeObserver?.disconnect();
+    };
+  }, [location.pathname, sidebarCollapsed, user?.role, isDesktop]);
+
   return (
     <div className="min-h-screen bg-[#F4F8F4] dark:bg-slate-950 flex flex-col md:flex-row">
       {/* Desktop Sidebar (>= 768px) */}
@@ -241,60 +314,63 @@ export default function App() {
             </Link>
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-            {groups.map((group) => (
-              <div key={group.label}>
-                {!sidebarCollapsed && (
-                  <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
-                    {group.label}
-                  </p>
-                )}
-                <div className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        title={sidebarCollapsed ? item.label : undefined}
-                        className={({ isActive }) =>
-                          `relative text-lg rounded-xl flex items-center transition-colors ${
-                            sidebarCollapsed
-                              ? 'justify-center px-2 py-2.5'
-                              : 'justify-between gap-2 px-3 py-1.5'
-                          } ${
-                            isActive
-                              ? 'bg-[#EAF6EB] text-[#228B22] font-semibold dark:bg-[#1B2A1C]/50 dark:text-[#78C67E]'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
-                          }`
-                        }
-                      >
-                        <span
-                          className={`flex items-center min-w-0 ${
-                            sidebarCollapsed ? 'justify-center' : 'gap-2.5'
-                          }`}
-                        >
-                          <Icon className="w-[18px] h-[18px] shrink-0" />
-                          {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                        </span>
-                        {item.badgeKey === 'unread' && unreadCount > 0 && (
-                          <span
-                            className={
+          <nav ref={navRef} className="u417-nav flex-1 overflow-y-auto px-2.5 py-3">
+            <div ref={pillRef} className="u417-pl" aria-hidden="true" />
+            <div ref={navContentRef} className="space-y-5">
+              {groups.map((group) => (
+                <div key={group.label}>
+                  {!sidebarCollapsed && (
+                    <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+                      {group.label}
+                    </p>
+                  )}
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          end={item.end}
+                          title={sidebarCollapsed ? item.label : undefined}
+                          className={({ isActive }) =>
+                            `u417-it relative text-lg rounded-xl flex items-center transition-colors ${
                               sidebarCollapsed
-                                ? 'absolute top-1.5 right-2 w-2 h-2 rounded-full bg-rose-500'
-                                : 'rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white'
-                            }
+                                ? 'justify-center px-2 py-2.5'
+                                : 'justify-between gap-2 px-3 py-1.5'
+                            } ${
+                              isActive
+                                ? 'text-[#228B22] font-semibold dark:text-[#78C67E]'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                            }`
+                          }
+                        >
+                          <span
+                            className={`flex items-center min-w-0 ${
+                              sidebarCollapsed ? 'justify-center' : 'gap-2.5'
+                            }`}
                           >
-                            {!sidebarCollapsed ? (unreadCount > 99 ? '99+' : unreadCount) : null}
+                            <Icon className="w-[18px] h-[18px] shrink-0" />
+                            {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                           </span>
-                        )}
-                      </NavLink>
-                    );
-                  })}
+                          {item.badgeKey === 'unread' && unreadCount > 0 && (
+                            <span
+                              className={
+                                sidebarCollapsed
+                                  ? 'absolute top-1.5 right-2 w-2 h-2 rounded-full bg-rose-500'
+                                  : 'rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white'
+                              }
+                            >
+                              {!sidebarCollapsed ? (unreadCount > 99 ? '99+' : unreadCount) : null}
+                            </span>
+                          )}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </nav>
 
           <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2 shrink-0">
