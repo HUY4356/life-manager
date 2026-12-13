@@ -392,3 +392,12 @@ docker run --rm -p 3000:3000 --env-file .env -e "DATABASE_URL=postgresql://lifem
 3. Chuyển upload ảnh sang object storage (S3/R2/Supabase Storage) khi số lượng/lưu lượng tăng; thêm xử lý resize/thumbnail.
 4. Push notification (FCM/APNs) và gửi email nhắc nhở ngoài email đặt lại mật khẩu.
 5. Nếu cần chạy server trên từng thiết bị và hợp nhất server-to-server, bổ sung tiến trình đồng bộ hai chiều giữa các instance.
+
+
+cd backend-API
+$env:DATABASE_URL=""
+$env:ADMIN_EMAIL="admin@.com"
+$env:ADMIN_PASSWORD="admin.123!"
+npm ci
+npx prisma generate
+node prisma/seed.js

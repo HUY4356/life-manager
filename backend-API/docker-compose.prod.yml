@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lifemanager}:${POSTGRES_PASSWORD:-lifemanager}@db:5432/${POSTGRES_DB:-lifemanager}?schema=public
       TRUST_PROXY: ${TRUST_PROXY:-false}
       SCHEDULER_LOCK_TTL_SECONDS: ${SCHEDULER_LOCK_TTL_SECONDS:-300}
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-5242880}
     ports:
       - "${API_PORT:-3000}:3000"
     # migrate deploy idempotent; chạy xong mới khởi động API.

@@ -32,16 +32,19 @@ const resetPasswordSchema   = z.object({
   newPassword: z.string().min(8, 'Mật khẩu mới tối thiểu 8 ký tự').max(128),
 });
 
-const avatarUrlRule = z.string().trim().max(2000).refine(
+const profileImageUrlRule = (label) => z.string().trim().max(2000).refine(
   (v) => v.startsWith('http://') || v.startsWith('https://') || v.startsWith('data:image/') || v.startsWith('/'),
-  'URL ảnh đại diện không hợp lệ',
+  `URL ${label} không hợp lệ`,
 );
+const avatarUrlRule = profileImageUrlRule('ảnh đại diện');
+const coverImageUrlRule = profileImageUrlRule('ảnh bìa');
 
 const updateProfileSchema = z.object({
   name:      z.string().trim().min(1).max(100).optional(),
   username:  z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_.-]+$/).nullish(),
   phone:     z.string().trim().min(8).max(20).nullish(),
   avatarUrl: avatarUrlRule.nullish(),
+  coverImageUrl: coverImageUrlRule.nullish(),
   birthDate: z.coerce.date().nullish(),
 });
 

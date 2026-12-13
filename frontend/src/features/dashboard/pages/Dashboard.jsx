@@ -30,12 +30,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api } from '../../../api/client.js';
+import { api, resolveAssetUrl } from '../../../api/client.js';
 import { reportsApi } from '../../../api/lifeApi.js';
 import { syncNow, useSyncStatus } from '../../../api/sync.js';
 import { formatVND, formatSignedVND, formatDateShort } from '../../../lib/format.js';
 import { ThemeToggle } from '../../../components/ui/ThemeToggle.jsx';
 import { OfflineBanner } from '../../../components/ui/OfflineBanner.jsx';
+import { useStatusBarColor } from '../../../hooks/useStatusBarColor.js';
 import { InstallAppButton } from '../../../components/pwa/InstallAppButton.jsx';
 import {
   CHART_DONUT_COLORS,
@@ -76,7 +77,7 @@ function formatShortDay(periodStr) {
 
 export default function DashboardPage() {
   const outletCtx = useOutletContext() || {};
-  const [hideBalance, setHideBalance] = useState(false);
+  const [hideBalance, setHideBalance] = useState(true);
   const [overviewRange, setOverviewRange] = useState('week');
   const [accountTab, setAccountTab] = useState('all');
 
@@ -105,6 +106,8 @@ export default function DashboardPage() {
     staleTime: 60_000,
   });
 
+  const coverImageSrc = resolveAssetUrl(outletCtx.user?.coverImageUrl);
+
   const mobileHeroProps = {
     user: outletCtx.user,
     avatarSrc: outletCtx.avatarSrc,
@@ -115,6 +118,7 @@ export default function DashboardPage() {
     hideBalance,
     onToggleBalance: () => setHideBalance((prev) => !prev),
     isLoading,
+    coverImageSrc,
   };
 
   if (isLoading) {
@@ -190,7 +194,7 @@ export default function DashboardPage() {
       <MobileDashboardHero {...mobileHeroProps} />
 
       {/* Main Content Sheet (overlaps cleanly on mobile with rounded-t-3xl; fluid flat on desktop) */}
-      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-3 pt-4 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-5">
+      <div className="rounded-t-3xl -mt-5 relative z-10 bg-[#F3F8FC] dark:bg-slate-950 px-2.5 pt-3 md:rounded-none md:mt-0 md:bg-transparent md:px-0 md:pt-0 space-y-4">
         <div className="md:hidden">
           <OfflineBanner />
         </div>
@@ -228,17 +232,17 @@ export default function DashboardPage() {
         </header>
 
         {/* Mobile Quick Action Row */}
-        <div className="flex md:hidden items-center gap-2 overflow-x-auto pb-1">
-          <Link to="/giao-dich?new=1" className="btn-primary text-xs shrink-0 whitespace-nowrap">
-            <Plus className="w-3.5 h-3.5" />
+        <div className="grid grid-cols-3 md:hidden gap-2 pb-1">
+          <Link to="/giao-dich?new=1" className="btn-primary text-xs min-w-0 px-2">
+            <Plus className="w-4 h-4" />
             Ghi thu/chi
           </Link>
-          <Link to="/lich" className="btn-secondary text-xs shrink-0 whitespace-nowrap">
-            <Calendar className="w-3.5 h-3.5" />
+          <Link to="/lich" className="btn-secondary text-xs min-w-0 px-2">
+            <Calendar className="w-4 h-4" />
             Lịch trình
           </Link>
-          <Link to="/bao-cao" className="btn-secondary text-xs shrink-0 whitespace-nowrap">
-            <BarChart3 className="w-3.5 h-3.5" />
+          <Link to="/bao-cao" className="btn-secondary text-xs min-w-0 px-2">
+            <BarChart3 className="w-4 h-4" />
             Báo cáo
           </Link>
         </div>
@@ -252,10 +256,21 @@ export default function DashboardPage() {
               <div className="md:col-span-5 space-y-4">
                 {/* Desktop Hero Total Balance Card */}
                 <section className="hidden md:block relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0095FF] via-[#0EA5E9] to-[#0284C7] p-5 text-white shadow-[0_12px_28px_-8px_rgba(0,149,255,0.45)]">
-                <div className="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/15 blur-xl" />
-                <div className="pointer-events-none absolute -left-10 -bottom-10 w-28 h-28 rounded-full bg-sky-300/20 blur-xl" />
+                {coverImageSrc && (
+                  <>
+                    <img
+                      src={coverImageSrc}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-0 z-0 bg-slate-950/55" />
+                  </>
+                )}
+                <div className="pointer-events-none absolute -right-8 -top-8 z-0 w-32 h-32 rounded-full bg-white/15 blur-xl" />
+                <div className="pointer-events-none absolute -left-10 -bottom-10 z-0 w-28 h-28 rounded-full bg-sky-300/20 blur-xl" />
 
-                <div className="relative flex items-center justify-between gap-2">
+                <div className="relative z-10 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-sky-100 flex items-center gap-1.5">
                     <Wallet className="w-3.5 h-3.5" />
                     Tổng số dư khả dụng
@@ -269,7 +284,7 @@ export default function DashboardPage() {
                   </Link>
                 </div>
 
-                <div className="relative mt-3 flex items-center justify-between gap-3">
+                <div className="relative z-10 mt-3 flex items-center justify-between gap-3">
                   <p className="text-2xl sm:text-3xl font-bold tracking-tight truncate">
                     {hideBalance ? '•••••••• đ' : formatVND(data?.summary?.totalBalance)}
                   </p>
@@ -283,7 +298,7 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                <div className="relative mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs text-sky-50">
+                <div className="relative z-10 mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs text-sky-50">
                   <span>{accounts.length} tài khoản đang theo dõi</span>
                   <span className="font-semibold bg-white/15 px-2 py-0.5 rounded-full">
                     Tiết kiệm: {cashflow.savingsRate ?? 0}%
@@ -293,13 +308,13 @@ export default function DashboardPage() {
 
               {/* Income vs Expense Card */}
               <section className="card">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-3">
+                  <h2 className="text-sm font-bold tracking-tight text-slate-800 dark:text-slate-100">
                     Thu & Chi tháng {data?.month ?? ''}
                   </h2>
                   <Link
                     to="/bao-cao"
-                    className="text-xs font-semibold text-[#0095FF] hover:underline"
+                    className="text-xs font-semibold text-[#0095FF] hover:underline shrink-0 ml-auto"
                   >
                     Chi tiết
                   </Link>
@@ -764,16 +779,42 @@ function MobileDashboardHero({
   hideBalance,
   onToggleBalance,
   isLoading,
+  coverImageSrc,
 }) {
   const { online, pending, syncing } = useSyncStatus();
+  const statusBarColor = useStatusBarColor(coverImageSrc);
 
   return (
-    <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-10 px-4">
-      <div className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
-      <div className="pointer-events-none absolute -left-8 bottom-0 w-28 h-28 rounded-full bg-cyan-200/20 blur-xl" />
+    <>
+      {/* Dải tint 11px: iOS 26+ lấy màu thanh trạng thái từ phần tử fixed ở mép trên.
+          background-clip: text để không vẽ gì lên giao diện. */}
+      <div
+        aria-hidden="true"
+        className="md:hidden fixed top-0 inset-x-0 h-[11px] pointer-events-none z-[2147483647]"
+        style={{
+          backgroundColor: statusBarColor,
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          color: 'transparent',
+        }}
+      />
+      <section className="md:hidden relative overflow-hidden bg-gradient-to-br from-[#0084FF] via-[#009DFF] to-[#19C3FF] dark:from-[#0369A1] dark:via-[#0284C7] dark:to-[#0EA5E9] text-white pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-9 px-4">
+      {coverImageSrc && (
+        <>
+          <img
+            src={coverImageSrc}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 z-0 bg-slate-950/55" />
+        </>
+      )}
+      <div className="pointer-events-none absolute -right-10 -top-10 z-0 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
+      <div className="pointer-events-none absolute -left-8 bottom-0 z-0 w-28 h-28 rounded-full bg-cyan-200/20 blur-xl" />
 
       {/* Top Row: Avatar + Two-line Greeting on Left, Action Controls on Right */}
-      <div className="relative flex items-center justify-between gap-2">
+      <div className="relative z-10 flex items-center justify-between gap-2">
         <Link to="/cai-dat" className="flex items-center gap-2.5 min-w-0">
           {avatarSrc ? (
             <img
@@ -843,7 +884,7 @@ function MobileDashboardHero({
       </div>
 
       {/* Balance Display Directly on the Blue Hero Background */}
-      <div className="relative mt-5 flex items-center justify-between gap-3">
+      <div className="relative z-10 mt-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-white/85">Tổng số dư khả dụng</p>
           <div className="mt-1 flex items-center gap-2">
@@ -874,6 +915,7 @@ function MobileDashboardHero({
         </Link>
       </div>
     </section>
+    </>
   );
 }
 

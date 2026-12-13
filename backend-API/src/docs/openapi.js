@@ -116,6 +116,7 @@ export const openapiSpec = {
         name: nullable(str()),
         phone: nullable(str()),
         avatarUrl: nullable(str()),
+        coverImageUrl: nullable(str()),
         birthDate: nullable(dateOnly),
         role: str({ enum: ['USER', 'ADMIN'] }),
         isLocked: bool,
@@ -380,6 +381,7 @@ export const openapiSpec = {
         username: nullable(str({ minLength: 3, maxLength: 50 })),
         phone: nullable(str({ minLength: 8, maxLength: 20 })),
         avatarUrl: nullable(str({ maxLength: 2000 })),
+        coverImageUrl: nullable(str({ maxLength: 2000 })),
         birthDate: nullable(dateOnly),
       }),
       ChangePasswordInput: obj(

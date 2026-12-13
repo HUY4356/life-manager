@@ -76,6 +76,7 @@ model User {
   name         String?
   phone        String?
   avatarUrl    String?
+  coverImageUrl String?
   birthDate    DateTime? @db.Date
   role         UserRole  @default(USER)
   isLocked     Boolean   @default(false)
