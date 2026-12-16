@@ -50,9 +50,9 @@ export const config = {
   // Gửi email đặt lại mật khẩu qua Resend (https://resend.com).
   resendApiKey: process.env.RESEND_API_KEY ?? '',
   emailFrom: process.env.EMAIL_FROM ?? 'Life Manager <onboarding@resend.dev>',
-  // Kích thước tối đa cho một ảnh tải lên (byte). Mặc định 2MB.
+  // Kích thước tối đa cho một ảnh tải lên (byte). Mặc định 10MB (trần cứng 10MB).
   uploadMaxBytes: Math.min(
     10 * 1024 * 1024,
-    Math.max(64 * 1024, Number(process.env.UPLOAD_MAX_BYTES ?? 2 * 1024 * 1024) || 2 * 1024 * 1024),
+    Math.max(64 * 1024, Number(process.env.UPLOAD_MAX_BYTES ?? 10 * 1024 * 1024) || 10 * 1024 * 1024),
   ),
 };

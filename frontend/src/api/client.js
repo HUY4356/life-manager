@@ -263,13 +263,42 @@ export async function request(input, options = {}) {
 
 /** Tải ảnh nhị phân trực tiếp lên POST /uploads?kind=avatar|receipt|other */
 export async function uploadImage(file, kind = 'other') {
-  return request(`/uploads?kind=${encodeURIComponent(kind)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': file.type || 'image/png' },
-    body: file,
-    // Ảnh không đồng bộ nhị phân; luôn cần mạng.
-    offlineQueue: false,
-  });
+  if (!file || typeof file.size !== 'number') {
+    throw new ApiError(400, 'EMPTY_UPLOAD', 'Chưa chọn ảnh');
+  }
+  try {
+    return await request(`/uploads?kind=${encodeURIComponent(kind)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'image/png' },
+      body: file,
+      // Ảnh không đồng bộ nhị phân; luôn cần mạng.
+      offlineQueue: false,
+    });
+  } catch (err) {
+    if (err instanceof ApiError) {
+      // Fastify/proxy trả 413 kèm thông báo tiếng Anh ("Request body is too large")
+      // hoặc trang HTML của Nginx/Render -> đổi sang thông báo thân thiện.
+      if (err.status === 413) {
+        const isTechnical =
+          !err.message ||
+          /too large|payload|entity/i.test(err.message) ||
+          err.code === 'FST_ERR_CTP_BODY_TOO_LARGE';
+        throw new ApiError(
+          413,
+          'FILE_TOO_LARGE',
+          isTechnical ? 'Ảnh vượt quá giới hạn 10MB' : err.message,
+        );
+      }
+      if (err.status === 502 || err.status === 503 || err.status === 504) {
+        throw new ApiError(
+          err.status,
+          'UPLOAD_UNAVAILABLE',
+          'Máy chủ chưa sẵn sàng hoặc tải ảnh quá lâu, vui lòng thử lại',
+        );
+      }
+    }
+    throw err;
+  }
 }
 
 /** Helper methods */

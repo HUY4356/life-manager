@@ -30,11 +30,12 @@ export async function create(userId, buffer, { kind = 'other' } = {}) {
     throw new AppError(400, 'Thiếu dữ liệu ảnh', 'EMPTY_UPLOAD');
   }
   if (buffer.length > config.uploadMaxBytes) {
-    throw new AppError(
-      413,
-      `Ảnh vượt quá giới hạn ${Math.round(config.uploadMaxBytes / 1024)} KB`,
-      'FILE_TOO_LARGE',
-    );
+    const maxMb = config.uploadMaxBytes / (1024 * 1024);
+    const limitText =
+      maxMb >= 1
+        ? `${Number(maxMb.toFixed(1))}MB`
+        : `${Math.round(config.uploadMaxBytes / 1024)}KB`;
+    throw new AppError(413, `Ảnh vượt quá giới hạn ${limitText}`, 'FILE_TOO_LARGE');
   }
 
   const mimeType = detectImageType(buffer);

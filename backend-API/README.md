@@ -136,7 +136,7 @@ ${APP_PUBLIC_URL}/reset-password?token=<token>
 
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS khi `NODE_ENV=production`.
 - Rate limit toàn cục mỗi IP (`RATE_LIMIT_MAX`, mặc định 300/phút); `/auth/*` có giới hạn riêng thấp hơn.
-- Body limit 5MB cho JSON. Ảnh tải lên dùng endpoint riêng với giới hạn `UPLOAD_MAX_BYTES` (mặc định 2MB).
+- Body limit 5MB cho JSON. Ảnh tải lên dùng endpoint riêng với giới hạn `UPLOAD_MAX_BYTES` (mặc định 10MB, tối đa 10MB).
 
 ### Màn hình Home (`GET /dashboard`)
 
@@ -380,7 +380,7 @@ docker run --rm -p 3000:3000 --env-file .env -e "DATABASE_URL=postgresql://lifem
 - `/health` chỉ kiểm tra tiến trình; dùng `/health/ready` cho load balancer/Docker/K8s vì route này kiểm tra cả DB.
 - Quên mật khẩu: đặt `RESEND_API_KEY` + `EMAIL_FROM` + `APP_PUBLIC_URL` để gửi email thật. Nếu thiếu, production sẽ không gửi được mail (chỉ log cảnh báo).
 - Giới hạn request: `RATE_LIMIT_MAX` (mặc định 300/phút/IP). Nếu API nằm sau proxy, đặt `TRUST_PROXY` đúng để rate limit dùng IP thật.
-- Tải ảnh: `UPLOAD_MAX_BYTES` (mặc định 2MB, tối đa 10MB). Ảnh lưu trong PostgreSQL nên dung lượng DB tăng theo ảnh; với ảnh lớn/nhiều nên chuyển sang S3/R2.
+- Tải ảnh: `UPLOAD_MAX_BYTES` (mặc định 10MB, tối đa 10MB). Ảnh lưu trong PostgreSQL nên dung lượng DB tăng theo ảnh; với ảnh lớn/nhiều nên chuyển sang S3/R2.
 - Tài liệu API: `/docs` và `/openapi.json`; đặt `API_DOCS_ENABLED=false` nếu không muốn công khai.
 - Backup PostgreSQL định kỳ (`pg_dump`), vì đây là dữ liệu tài chính.
 

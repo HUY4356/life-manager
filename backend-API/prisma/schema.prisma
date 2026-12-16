@@ -633,7 +633,7 @@ model UserSetting {
 // ─── Tệp tải lên (ảnh đại diện, ảnh hóa đơn) ─────────────────────────────────
 
 // Lưu trực tiếp trong PostgreSQL để không phụ thuộc ổ đĩa tạm của Render/Docker.
-// Chỉ nhận ảnh nhỏ (mặc định 2MB) và đã kiểm tra magic bytes; với ảnh lớn nên
+// Chỉ nhận ảnh tối đa 10MB (UPLOAD_MAX_BYTES) và đã kiểm tra magic bytes; với ảnh lớn nên
 // chuyển sang object storage (S3/R2) và chỉ lưu URL.
 model UploadedFile {
   id        String   @id @default(uuid()) @db.Uuid

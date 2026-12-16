@@ -28,6 +28,7 @@ import {
 import { resolveAssetUrl, uploadImage } from '../../../api/client.js';
 import { useQueryClient } from '../../../app/providers.jsx';
 import { formatDateTime, formatVND, toDateTimeLocalString } from '../../../lib/format.js';
+import { validateImageFile } from '../../../lib/imageFile.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { Select } from '../../../components/ui/Select.jsx';
@@ -283,6 +284,11 @@ export default function TransactionsPage() {
   };
 
   const handleReceiptUpload = async (file) => {
+    const validationError = validateImageFile(file, { label: 'Ảnh hóa đơn' });
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
     setUploadingReceipt(true);
     try {
       const res = await uploadImage(file, 'receipt');
@@ -1014,15 +1020,23 @@ export default function TransactionsPage() {
                   <div className="space-y-1.5">
                     <label className="label-text mb-0">Ảnh hóa đơn đính kèm (tuỳ chọn)</label>
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="btn-secondary text-xs py-1.5 px-3 cursor-pointer">
+                      <label
+                        className={`btn-secondary text-xs py-1.5 px-3 ${
+                          uploadingReceipt ? 'opacity-60 cursor-wait' : 'cursor-pointer'
+                        }`}
+                        aria-busy={uploadingReceipt}
+                      >
                         <Upload className="w-3.5 h-3.5" />
                         {uploadingReceipt ? 'Đang tải...' : 'Chọn ảnh'}
                         <input
                           type="file"
                           accept="image/*"
                           className="hidden"
+                          disabled={uploadingReceipt}
                           onChange={(e) => {
                             const file = e.target.files?.[0];
+                            // Reset để có thể chọn lại đúng tệp đó sau khi lỗi/thử lại.
+                            e.target.value = '';
                             if (file) handleReceiptUpload(file);
                           }}
                         />

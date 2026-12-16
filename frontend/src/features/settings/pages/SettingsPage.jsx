@@ -19,6 +19,7 @@ import { authStore } from '../../../store/useAuthStore.js';
 import { useTheme } from '../../../store/useThemeStore.js';
 import { useQueryClient } from '../../../app/providers.jsx';
 import { formatDateTime, formatVND, toDateString } from '../../../lib/format.js';
+import { validateImageFile } from '../../../lib/imageFile.js';
 import { Input } from '../../../components/ui/Input.jsx';
 import { Select } from '../../../components/ui/Select.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -152,11 +153,24 @@ export default function SettingsPage() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Ảnh bìa tối đa 5MB');
+    const validationError = validateImageFile(file, { label: 'Ảnh bìa' });
+    if (validationError) {
+      toast.error(validationError);
       return;
     }
     updateCoverMut.mutate(file);
+  };
+
+  const handlePickAvatar = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const validationError = validateImageFile(file, { label: 'Ảnh đại diện' });
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
+    uploadAvatarMut.mutate(file);
   };
 
   const changePassMut = useMutation({
@@ -294,8 +308,9 @@ export default function SettingsPage() {
                 <input
                   ref={coverInputRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  accept="image/*"
                   className="hidden"
+                  disabled={isCoverBusy}
                   onChange={handlePickCover}
                   aria-label="Chọn ảnh bìa"
                 />
@@ -341,16 +356,19 @@ export default function SettingsPage() {
                     {(me?.name || me?.email || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
-                <label className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center cursor-pointer shadow hover:bg-primary-700">
+                <label
+                  className={`absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center shadow hover:bg-primary-700 ${
+                    uploadAvatarMut.isPending ? 'opacity-60 cursor-wait' : 'cursor-pointer'
+                  }`}
+                  aria-busy={uploadAvatarMut.isPending}
+                >
                   <Camera className="w-4 h-4" />
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) uploadAvatarMut.mutate(file);
-                    }}
+                    disabled={uploadAvatarMut.isPending}
+                    onChange={handlePickAvatar}
                   />
                 </label>
               </div>

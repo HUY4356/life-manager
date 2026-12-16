@@ -59,3 +59,5 @@ TRUST_PROXY=1   # 1 hop proxy (Nginx/Render); dùng false nếu gọi trực ti�
 ```
 
 `NODE_ENV=production` giúp API không trả `resetToken` trong response quên mật khẩu và bật HSTS. Ngoài ra nên đặt `API_DOCS_ENABLED=false` nếu không muốn công khai `/docs`, và cấu hình `RESEND_API_KEY`, `EMAIL_FROM`, `APP_PUBLIC_URL` để gửi email đặt lại mật khẩu.
+
+Ảnh tải lên (hóa đơn, ảnh bìa, ảnh đại diện) được lưu trong PostgreSQL, mặc định tối đa 10MB (`UPLOAD_MAX_BYTES=10485760`, trần cứng 10MB). Khi triển khai trên Render, nếu dashboard có đặt `UPLOAD_MAX_BYTES` thì đặt lại thành `10485760` (hoặc xóa biến để dùng mặc định mới); frontend chạy tĩnh trên Render cần `VITE_API_BASE_URL` trỏ tới API và `CORS_ORIGIN` tương ứng ở backend.
